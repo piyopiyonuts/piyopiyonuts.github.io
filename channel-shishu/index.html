@@ -66,7 +66,7 @@
       <strong style="color:#ffd60a">1回でも変えられたら、その場で終了。</strong><br>
       手はどんどん速くなる。何回守れるか勝負！</p>
       <button class="bigBtn" id="startBtn" type="button">スタート</button>
-      <div class="adSlot" id="adSlotA">広告枠A（スタート画面）</div>
+      <div style="margin:14px auto 0;text-align:center;min-height:50px"><!-- admax --><script src="https://adm.shinobi.jp/s/8e7d132704efe4e6fa4a4d2a890ae20d"></script><!-- admax --></div>
     </div>
 
     <div class="panel" id="resultPanel">
@@ -75,7 +75,6 @@
       <p id="resultStats"></p>
       <a class="xBtn" id="xShare" href="#" target="_blank" rel="noopener">𝕏 で投稿する</a>
       <button class="bigBtn" id="retryBtn" type="button">もう一度</button>
-      <div class="adSlot" id="adSlotB">広告枠B（結果画面）</div>
     </div>
   </div>
 
@@ -169,6 +168,28 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     noiseBurst(0.55,0.30,0.03,1200);
     beep(392,0.14,'square',0.10,0.55); beep(330,0.14,'square',0.10,0.70); beep(262,0.24,'square',0.10,0.85);
   }
+
+  /* ---------- BGM (synth loop) ---------- */
+  var bgmTimer = null, bgmStep = 0;
+  function mf(m){ return 440 * Math.pow(2, (m-69)/12); }
+  var BGM_BASS = [48, 45, 53, 55];
+  var BGM_MEL = [
+    [72,0,76,0,79,0,76,0],
+    [69,0,72,0,76,0,72,0],
+    [77,0,76,0,72,0,69,0],
+    [74,0,79,0,74,0,71,0]
+  ];
+  function bgmTick(){
+    var bar = Math.floor(bgmStep/8) % 4, s = bgmStep % 8;
+    if (s % 2 === 0) beep(mf(BGM_BASS[bar]), 0.16, 'triangle', 0.15, 0);
+    if (s === 4) beep(mf(BGM_BASS[bar]+7), 0.14, 'triangle', 0.09, 0);
+    var m = BGM_MEL[bar][s];
+    if (m) beep(mf(m), 0.15, 'square', 0.04, 0);
+    if (s % 2 === 1) noiseBurst(0.03, 0.012, 0, 6000);
+    bgmStep++;
+  }
+  function startBgm(){ if (bgmTimer) return; bgmStep = 0; bgmTick(); bgmTimer = setInterval(bgmTick, 235); }
+  function stopBgm(){ if (bgmTimer){ clearInterval(bgmTimer); bgmTimer = null; } }
   document.getElementById('muteBtn').addEventListener('click', function(){
     muted = !muted;
     this.textContent = muted ? '🔇 音OFF' : '🔊 音ON';
@@ -461,6 +482,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function gameOver(){
     if (!playing) return;
     playing = false;
+    stopBgm();
     if (spawnTimer) clearTimeout(spawnTimer);
     sndGameOver();
     var noiseCount = 0;
@@ -506,6 +528,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     resultPanel.style.display = 'none';
     playing = true;
     sndStart();
+    startBgm();
     startTime = performance.now();
     spawnTimer = setTimeout(scheduleSpawn, 500);
   }
