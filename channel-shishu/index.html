@@ -430,7 +430,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     hand.retreat = 0;
     if (blocks % 10 === 0) { showPraise(); sndPraise(); }
   }
-  var PRAISE_WORDS = ['nice！', 'Good！', 'あんべりーばぼー！', 'すごい！', 'その調子！', '完璧！', '神ってる！'];
+  var PRAISE_WORDS = ['nice！', 'Good！', 'アンベリーバボー！', 'すごい！', 'その調子！', '完璧！', '神ってる！'];
   var praiseEl = document.getElementById('praise');
   function showPraise(){
     praiseEl.textContent = PRAISE_WORDS[Math.floor(Math.random()*PRAISE_WORDS.length)];
