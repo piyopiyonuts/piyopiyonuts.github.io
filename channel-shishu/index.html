@@ -509,7 +509,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (isRecord && blocks > 0) setTimeout(sndFanfare, 150);
       rankText.textContent = 'ランク ' + rankOf(blocks);
       resultStats.innerHTML = 'チャンネルを変えられた…！<br>阻止した回数 <span class="num">' + blocks + '</span> 回<br>守った時間 ' + elapsed.toFixed(1) + ' 秒';
-      var text = '『チャンネル死守！』で' + blocks + '回阻止した📺 あの手は絶対に通さない ▶ https://piyopiyonuts.github.io/channel-shishu/ #チャンネル死守';
+      var TITLES = { S:'鉄壁の守護神', A:'リモコンの守護者', B:'頼れる番人', C:'見習い番人', D:'ソファの番人' };
+      var rk = rankOf(blocks);
+      var text = '『チャンネル死守！』で' + blocks + '回阻止したｗｗｗ\nランク：' + rk + '\n称号：' + TITLES[rk] + '\nあなたは何回阻止できる？ #チャンネル死守 https://piyopiyonuts.github.io/channel-shishu/';
       xShare.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text);
       resultPanel.style.display = 'flex';
     }, 1000);
