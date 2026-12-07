@@ -11,7 +11,9 @@
   .wrap { width:100%; max-width:560px; }
   h1 { font-size:26px; text-align:center; margin:10px 0 4px; }
   .sub { text-align:center; font-size:13px; color:#b9b3d6; margin-bottom:20px; }
-  .card { display:block; background:#2a2740; border:1px solid #453f6b; border-radius:16px; padding:18px; margin-bottom:14px; color:#f2eefc; text-decoration:none; }
+  .card { display:flex; gap:14px; align-items:flex-start; background:#2a2740; border:1px solid #453f6b; border-radius:16px; padding:18px; margin-bottom:14px; color:#f2eefc; text-decoration:none; }
+  .card img.icon { width:84px; height:84px; border-radius:14px; flex:none; }
+  .card .txt { flex:1; min-width:0; }
   .card h2 { font-size:19px; margin-bottom:6px; }
   .card h2 .tag { font-size:12px; color:#ffb020; font-weight:700; }
   .card p { font-size:14px; line-height:1.8; color:#d9d4f2; }
@@ -28,15 +30,21 @@
   <div style="text-align:center;margin:0 auto 14px;min-height:50px"><!-- admax --><script src="https://adm.shinobi.jp/s/8e7d132704efe4e6fa4a4d2a890ae20d"></script><!-- admax --></div>
 
   <a class="card" href="channel-shishu/">
+    <img class="icon" src="icons/channel-shishu.webp" alt="チャンネル死守！のアイコン" width="84" height="84">
+    <div class="txt">
     <h2>チャンネル死守！ <span class="tag">NEW</span></h2>
     <p>テレビを見ていると、誰かの手が伸びてきてチャンネルを変えようとする。手がリモコンに届く前にタップで叩いて阻止し続けよう。1回でも変えられたら、その場で終了。何回守れるか勝負！</p>
     <span class="play">遊ぶ ▶</span>
+    </div>
   </a>
 
   <a class="card" href="Putiputi/">
+    <img class="icon" src="icons/putiputi.webp" alt="プチプチ潰しのアイコン" width="84" height="84">
+    <div class="txt">
     <h2>プチプチ潰し</h2>
     <p>30秒でプチプチを潰しまくるスコアアタック。コンボを繋いで金のプチを狙おう。何点取れるか競おう！</p>
     <span class="play">遊ぶ ▶</span>
+    </div>
   </a>
 
   <div style="text-align:center;margin:6px auto 14px;min-height:50px"><!-- admax --><script src="https://adm.shinobi.jp/s/8e7d132704efe4e6fa4a4d2a890ae20d"></script><!-- admax --></div>
