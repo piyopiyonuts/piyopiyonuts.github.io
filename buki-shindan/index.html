@@ -332,9 +332,9 @@ function diagnose(name){
   }
   const roll = rnd() * 1000;
   let tier = 0;
-  if (roll < 8) tier = 3;
-  else if (roll < 60) tier = 2;
-  else if (roll < 300) tier = 1;
+  if (roll < 50) tier = 3;
+  else if (roll < 180) tier = 2;
+  else if (roll < 500) tier = 1;
   const pool = BY_TIER[tier];
   const weapon = pool[Math.floor(rnd() * pool.length)];
   return makeResult(name, weapon, rnd);
