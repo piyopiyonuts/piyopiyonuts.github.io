@@ -256,7 +256,7 @@
 
   <div class="panel howto">
     <h2>遊び方</h2>
-    「転生する」を押したら、あとはスロットを回すだけ。ステータスは小さく刻むことが多く、たまにデカい当たり（赤→金→虹の順にレア）が出る。道中ではヒロインが登場し、条件を満たせば「相棒」として1人だけ連れて行ける（後から別の子を選ぶと入れ替え）。相棒は戦闘力を底上げし、魔王戦の勝敗は戦闘力（筋力+魔力+相棒ボーナス）で決まる。結婚は魅力勝負で、相棒ごとに必要な魅力値が違う。そして最難関の攻略対象は――勝った先に待つ女魔王。極まれに発生する「異世界ラッシュ」中はデカい当たりの確率が大幅アップ（ただし1回転ごとに50%で終了）。負けても「女神の加護」があれば復活チャンスがある。結果はXでシェアできる。
+    「転生する」を押したら、あとはスロットを回すだけ。ステータスは小さく刻むことが多く、たまにデカい当たり（赤→金→虹の順にレア）が出る。道中ではヒロインが登場し、ステータスと名声の条件を満たせば「相棒」として1人だけ連れて行ける（後から別の子を選ぶと入れ替え）。相棒は戦闘力を底上げし、古龍戦も魔王戦も勝敗は戦闘力（筋力+魔力+相棒ボーナス）で決まる。結婚は魅力勝負で、相棒ごとに必要な魅力値が違う。そして最難関の攻略対象は――勝った先に待つ女魔王。極まれに発生する「異世界ラッシュ」中はデカい当たりの確率が大幅アップ（ただし1回転ごとに50%で終了）。結果はXでシェアできる。
     <div class="ad-slot"><script src="https://adm.shinobi.jp/s/8e7d132704efe4e6fa4a4d2a890ae20d"></script></div>
   </div>
 
@@ -453,29 +453,29 @@ const CHEATS = [
   { name:"時戻りの腕輪", w:4, bonus:{luk:16}, line:"一度だけ時間を巻き戻せる腕輪を授かった。……本当に一度だけかは分からない。" }
 ];
 const HEROINES = [
-  { id:"childhood", name:"幼なじみ", img:"img/childhood.webp", diff:"かんたん", reqText:"ステータス合計 60以上", battle:5, marryCha:20,
+  { id:"childhood", name:"幼なじみ", img:"img/childhood.webp", diff:"かんたん", reqText:"ステータス合計 60以上", fameReq:0, battle:5, marryCha:20,
     check: () => total() >= 60, cur: () => `現在の合計 ${total()}`,
     intro:"村で待っていた幼なじみが駆けつけた。「あんたの冒険、わたしもついていく！」",
     ok:"幼なじみを連れて行くことにした！", ng:"幼なじみ「まだ危ないよ…もっと強くなってからね」" },
-  { id:"receptionist", name:"ギルドの受付嬢", img:"img/receptionist.webp", diff:"ふつう", reqText:"ステータス合計 165以上", battle:10, marryCha:35,
+  { id:"receptionist", name:"ギルドの受付嬢", img:"img/receptionist.webp", diff:"ふつう", reqText:"ステータス合計 165以上", fameReq:400, battle:10, marryCha:35,
     check: () => total() >= 165, cur: () => `現在の合計 ${total()}`,
     intro:"ギルドの受付嬢が声をかけてきた。「あなたの依頼達成率、すごいんですよ。私も現場に出たくなっちゃった」",
     ok:"受付嬢を連れて行くことにした！", ng:"受付嬢「うーん、まだ実績が足りないみたいです」" },
-  { id:"mage", name:"魔法使い", img:"img/mage.webp", diff:"やや難", reqText:"魔力 45以上", battle:25, marryCha:50,
+  { id:"mage", name:"魔法使い", img:"img/mage.webp", diff:"やや難", reqText:"魔力 45以上", fameReq:1500, battle:25, marryCha:50,
     check: () => S.stats.mag >= 45, cur: () => `現在の魔力 ${S.stats.mag}`,
     intro:"天才魔法使いが腕組みして見ている。「あんたの魔力、どれほどのものか見せてみなさい」",
     ok:"魔法使いを連れて行くことにした！", ng:"魔法使い「ふん、その程度の魔力じゃ話にならないわ」" },
-  { id:"elf", name:"エルフの弓使い", img:"img/elf.webp", diff:"やや難", reqText:"魅力 48以上", battle:20, marryCha:60,
+  { id:"elf", name:"エルフの弓使い", img:"img/elf.webp", diff:"やや難", reqText:"魅力 48以上", fameReq:3000, battle:20, marryCha:60,
     check: () => S.stats.cha >= 48, cur: () => `現在の魅力 ${S.stats.cha}`,
     intro:"森のエルフが弓を下ろした。「人間のくせに、なんだか気になる…」",
     ok:"エルフを連れて行くことにした！", ng:"エルフ「…まだ、あなたを信じきれない」" },
-  { id:"hime", name:"姫騎士", img:"img/hime.webp", diff:"最難関", reqText:"ステータス合計 295以上", battle:35, marryCha:75,
+  { id:"hime", name:"姫騎士", img:"img/hime.webp", diff:"最難関", reqText:"ステータス合計 295以上", fameReq:8000, battle:35, marryCha:75,
     check: () => total() >= 295, cur: () => `現在の合計 ${total()}`,
     intro:"王国の姫騎士が剣を構える。「私と共に戦う資格があるか、見極めさせてもらう」",
     ok:"姫騎士を連れて行くことにした！", ng:"姫騎士「力不足だ。出直してくるといい」" }
 ];
 const MAOU_MARRY_CHA = 95;
-const WIN_POWER = 130;
+const WIN_POWER = 120;
 const STAGES = [
   { name:"修行時代", spins:3, nextLabel:"出会いへ" },
   { name:"駆け出し冒険者", spins:3, nextLabel:"出会いへ" },
@@ -497,8 +497,8 @@ const tierOf = g => g >= 15 ? "rainbow" : g >= 10 ? "gold" : g >= 7 ? "red" : g 
 let S = null, shownFame = 0;
 function newState() {
   const st = {}; STATS.forEach(s => st[s.key] = 6 + Math.floor(Math.random()*13));
-  return { stats: st, skills: ["転生者"], fame: 0, blessing: 0, cheat: null, companion: null,
-           chron: ["転生 ― 異世界に生まれた"], examPassed: false, revived: false, rush: false, endKey: null };
+  return { stats: st, skills: ["転生者"], fame: 0, cheat: null, companion: null,
+           chron: ["転生 ― 異世界に生まれた"], examPassed: false, rush: false, endKey: null };
 }
 const total = () => STATS.reduce((a,s)=>a+S.stats[s.key],0);
 const combatPower = () => S.stats.pow + S.stats.mag + (S.companion ? S.companion.battle : 0);
@@ -511,7 +511,6 @@ function renderStatus() {
     + `<span class="chip">合計 <b>${total()}</b></span>`
     + `<span class="chip">戦闘力 <b>${combatPower()}</b></span>`;
   if (S.rush) html += `<span class="chip rush">異世界ラッシュ中！</span>`;
-  if (S.blessing > 0) html += `<span class="chip gold">女神の加護 ×${S.blessing}</span>`;
   if (S.companion) html += `<span class="chip partner"><img src="${S.companion.img}" alt="">${S.companion.name}（戦闘+${S.companion.battle}）</span>`;
   if (S.skills.length) html += S.skills.map(k=>`<span class="chip gold">${k}</span>`).join("");
   $("statusBar").innerHTML = html;
@@ -686,8 +685,7 @@ async function spinStats(stageIdx) {
     STATS.forEach((s,i) => { if (!stoppedFlags[i]) cells[i].querySelector(".gain").textContent = "+" + Math.floor(Math.random()*16); });
     sndTick();
   }, 65);
-  const boost = S.revived ? 1.5 : 1;
-  const gains = STATS.map(() => Math.round(rollGain(table) * boost));
+  const gains = STATS.map(() => rollGain(table));
   const rankUps = [];
   let rainbowHit = null;
   for (let i = 0; i < STATS.length; i++) {
@@ -757,14 +755,22 @@ async function phaseRecruit(hi, next) {
   hideEventReels();
   showChar(h.img);
   const curNote = S.companion ? ` ／ 現在の相棒：${S.companion.name}（入れ替えになる）` : "";
-  setStage(h.name + "との出会い", `攻略難易度：${h.diff} ／ 仲間条件：${h.reqText}（${h.cur()}）／ 戦闘ボーナス +${h.battle} ／ 結婚に必要な魅力 ${h.marryCha}${curNote}`, 0, 0);
+  const fameNote = h.fameReq > 0 ? ` ／ 名声 ${fmtNum(h.fameReq)}以上（現在 ${fmtNum(S.fame)}）` : "";
+  setStage(h.name + "との出会い", `攻略難易度：${h.diff} ／ 仲間条件：${h.reqText}（${h.cur()}）${fameNote} ／ 戦闘ボーナス +${h.battle} ／ 結婚に必要な魅力 ${h.marryCha}${curNote}`, 0, 0);
   await announce("出会い", h.name, 1000);
   glog(h.intro);
-  if (!h.check()) {
+  const statOk = h.check(), fameOk = S.fame >= h.fameReq;
+  if (!statOk || !fameOk) {
     sndBad();
-    await announce("まだ早かった…", `必要：${h.reqText}`, 1100);
-    glog(h.ng);
-    S.chron.push(`出会い ― ${h.name}は条件不足で連れて行けなかった`);
+    if (!fameOk && statOk) {
+      await announce("名声が足りない…", `必要：名声 ${fmtNum(h.fameReq)}（現在 ${fmtNum(S.fame)}）`, 1200);
+      glog(`${h.name}は噂を聞いて首を振った。「もっと名が売れてから出直して」だそうです`);
+      S.chron.push(`出会い ― ${h.name}は名声不足で連れて行けなかった`);
+    } else {
+      await announce("まだ早かった…", `必要：${h.reqText}`, 1100);
+      glog(h.ng);
+      S.chron.push(`出会い ― ${h.name}は条件不足で連れて行けなかった`);
+    }
     setMain("次へ進む", go(next));
     return;
   }
@@ -865,34 +871,41 @@ async function phaseFame() {
   });
 }
 
-/* 伝説の戦い */
+/* 伝説の戦い（ステータス判定） */
 async function phaseLegend() {
-  setStage("伝説の戦い", "3回回し切れば勝利", 3, 0);
+  const WIN_LINE = 85;
+  setStage("伝説の戦い", `戦闘力 ${WIN_LINE}以上で古龍に勝利`, 0, 0);
   showChar("img/hero.webp");
+  hideEventReels(); renderStatCells();
   await announce("伝説の戦い", "古龍との一騎打ち", 1200);
-  glog("古龍との戦いです。3回スロットを回し切れば、あなたの勝ち");
-  const pool = [{sym:"⚔",name:"剣"},{sym:"★",name:"星"},{sym:"✚",name:"回復"},{sym:"☾",name:"月"},{sym:"♛",name:"王冠"}];
-  showEventReels();
-  let n = 0;
-  setMain("戦う（0/3）", async function fight() {
+  glog(`古龍との戦いです。あなたの戦闘力は ${combatPower()}。${WIN_LINE}以上で勝利です`);
+  setMain("古龍に挑む", async () => {
     setMain("戦闘中…", null, true);
+    showSkip(true);
     sndDrum();
-    const finals = [0,1,2].map(()=> pool[Math.floor(Math.random()*pool.length)]);
-    await spinEventReel(pool, finals);
-    n++;
-    setStage("伝説の戦い", "3回回し切れば勝利", 3, n);
-    if (n < 3) { glog(`古龍に一撃！ あと${3-n}回`); sndGood(); setMain(`戦う（${n}/3）`, fight); }
-    else {
-      S.blessing += 1; S.fame += 5000;
+    await swait(650);
+    doFlash();
+    $("playPanel").classList.remove("shake"); void $("playPanel").offsetWidth; $("playPanel").classList.add("shake");
+    sndDrum();
+    await swait(650);
+    showSkip(false);
+    if (combatPower() >= WIN_LINE) {
+      STATS.forEach(s => S.stats[s.key] += 3);
+      S.fame += 5000;
       if (!S.skills.includes("語り継がれる者")) S.skills.push("語り継がれる者");
-      S.chron.push("伝説の戦い ― 古龍を退け、女神の加護を得た");
-      showChar("img/goddess.webp");
+      S.chron.push("伝説の戦い ― 古龍を討ち果たした");
       confetti(70); sndFanfare();
-      await announce("古龍討伐！", "女神の加護×1 ／ 名声+5,000人", 1600);
-      glog("加護は魔王戦で倒れた時、復活のチャンスになります");
-      renderStatus();
-      setMain(STAGES[3].name + "へ", go(() => phaseStage(3)));
+      await announce("古龍討伐！", "全ステータス+3 ／ 名声+5,000人", 1600);
+      glog("見事、古龍を討ち果たした！あなたの名は語り継がれます");
+    } else {
+      S.fame += 1000;
+      S.chron.push("伝説の戦い ― 古龍に敗れたが、善戦が噂になった");
+      sndBad();
+      await announce("敗北…", "でも善戦が噂に（名声+1,000人）", 1300);
+      glog("古龍には届かなかった…。でも、その善戦は人々の噂になりました");
     }
+    renderStatCells(); renderStatus();
+    setMain(STAGES[3].name + "へ", go(() => phaseStage(3)));
   });
 }
 
@@ -925,49 +938,7 @@ async function phaseMaou(revenge) {
       }
       return finish("win");
     }
-    if (S.blessing > 0) return phaseRevive();
     return finish("defeat");
-  });
-}
-
-/* 復活チャレンジ */
-async function phaseRevive() {
-  setStage("女神の加護", "復活リール、3回まで", 3, 0);
-  showChar("img/goddess.webp");
-  hideEventReels();
-  S.blessing -= 1; renderStatus();
-  doFlash();
-  BGM.setMode("normal");
-  await announce("女神の加護", "復活のチャンス", 1300);
-  glog("倒れたあなたに、女神の加護が光ります。同じ紋章を3つ揃えれば復活です");
-  const pool = [{sym:"✚",name:"加護"},{sym:"★",name:"星"},{sym:"⚔",name:"剣"},{sym:"7",name:"七"}];
-  showEventReels();
-  let tries = 0;
-  setMain("復活リールを回す（残り3回）", async function tryRevive() {
-    setMain("回転中…", null, true);
-    tries++;
-    setStage("女神の加護", "復活リール", 3, tries);
-    const lucky = Math.random() < 0.38;
-    const sym = pool[Math.floor(Math.random()*pool.length)];
-    const finals = lucky ? [sym, sym, sym] : [pool[0], pool[1], pool[3]];
-    await spinEventReel(pool, finals);
-    if (lucky) {
-      S.revived = true; S.fame = Math.round(S.fame * 3) + 1000;
-      if (!S.skills.includes("不死鳥")) S.skills.push("不死鳥");
-      S.chron.push("女神の加護 ― 死の淵から復活した");
-      doFlash(); confetti(90); sndFanfare();
-      await announce("復活！", "名声3倍 ／ 力の伸び1.5倍", 1600);
-      glog("名声は3倍に膨れ上がり、力の伸びも1.5倍になりました");
-      renderStatus();
-      setMain("魔王城へ戻る", go(() => phaseMaou(true)));
-    } else if (tries < 3) {
-      glog(`揃わなかった……残り${3-tries}回`);
-      sndBad();
-      setMain(`復活リールを回す（残り${3-tries}回）`, tryRevive);
-    } else {
-      S.chron.push("女神の加護 ― 復活はならなかった");
-      finish("defeat");
-    }
   });
 }
 
