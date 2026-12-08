@@ -11,7 +11,7 @@
   body {
     font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
     color:#f3eede; min-height:100vh;
-    background:radial-gradient(1200px 600px at 50% -10%, #3a2a63 0%, #1c1533 55%, #14101f 100%);
+    background:linear-gradient(rgba(20,16,31,.90), rgba(20,16,31,.95)), url("img/bg.png") center top / cover fixed, #14101f;
   }
   .wrap { max-width:520px; margin:0 auto; padding:14px 14px 30px; }
   .back { color:#b7a8e8; text-decoration:none; font-size:14px; }
@@ -124,6 +124,7 @@
 
   <!-- スロット -->
   <section id="slotPanel" class="panel hidden">
+    <img src="img/goddess.png" alt="女神" style="width:100%;max-height:230px;object-fit:cover;object-position:top;border-radius:12px;display:block;margin-bottom:12px;">
     <div class="slot-frame">
       <div class="reels">
         <div class="reel-box" id="reelBox0"><div class="reel-label">転生先</div><div class="reel-value" id="reel0">？</div><div class="reel-sub" id="reelSub0"></div></div>
@@ -497,7 +498,9 @@ function finish() {
   $("resPos").textContent = `転生者100,000人中 ${run.position.toLocaleString()}位`;
   const img = $("resImg");
   img.onerror = () => { img.onerror = null; img.src = "img/hero.png"; };
-  img.src = run.partner.img && run.love.includes("結婚") ? run.partner.img : (run.endKey === "rescue" && run.partner.img ? run.partner.img : "img/hero.png");
+  if (run.endKey === "rescue" || run.endKey === "defeat") img.src = "img/maou.png";
+  else if (run.partner.img && run.love.includes("結婚")) img.src = run.partner.img;
+  else img.src = "img/hero.png";
   const text = `『異世界転生スロット』で${run.count}回目の転生ｗｗｗ\n到達点：${run.ladder[run.stageIdx].n}（ランク${rank}）\n称号：${run.title}\n転生者100,000人中 ${run.position.toLocaleString()}位\n君は何に転生する？ #異世界転生スロット\n${GAME_URL}`;
   $("shareBtn").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text);
   $("slotPanel").classList.add("hidden");
