@@ -161,6 +161,11 @@
   @keyframes confFall { to { transform:translateY(105vh) rotate(720deg); } }
   .shake { animation:shk .45s ease; }
   @keyframes shk { 0%,100% { transform:translateX(0);} 20% { transform:translateX(-7px);} 40% { transform:translateX(6px);} 60% { transform:translateX(-4px);} 80% { transform:translateX(3px);} }
+  #skipBtn {
+    position:fixed; right:14px; bottom:18px; z-index:70; cursor:pointer;
+    background:rgba(20,12,40,.85); color:#ffe9a8; font-size:13px; font-weight:800;
+    padding:11px 18px; border-radius:999px; border:1.5px solid #e8b64c; box-shadow:0 6px 18px rgba(0,0,0,.45);
+  }
 
   /* 結果カード */
   .card { background:linear-gradient(180deg,#ffffff,#f7f1ff); border:2.5px solid #e8b64c; border-radius:18px; overflow:hidden; box-shadow:0 16px 40px rgba(0,0,0,.55); position:relative; color:#33255e; }
@@ -265,6 +270,7 @@
 <div id="vignette"></div>
 <div id="confetti"></div>
 <div id="announce"><div class="big"></div><div class="small"></div></div>
+<button id="skipBtn" class="hidden">演出スキップ ≫</button>
 
 <script>
 "use strict";
@@ -281,6 +287,13 @@ const wpick = list => { let t = list.reduce((a,x)=>a+x.w,0), r = Math.random()*t
 const FAST = new URLSearchParams(location.search).has("fast");
 const T = ms => FAST ? Math.min(ms, 30) : ms;
 function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+/* 演出スキップ */
+let skipReq = false;
+async function swait(ms) {
+  const end = Date.now() + T(ms);
+  while (Date.now() < end) { if (skipReq) return; await new Promise(r => setTimeout(r, 25)); }
+}
+function showSkip(on) { $("skipBtn").classList.toggle("hidden", !on); if (on) skipReq = false; }
 
 /* ===== 音（Web Audio合成：SE＋BGM） ===== */
 let actx = null, master = null, muted = false;
@@ -304,9 +317,9 @@ function tone(f, t, d, type, g, dest) {
 const sndTick = () => tone(1200 + Math.random()*300, 0, .03, "square", .022);
 const sndStop = () => { tone(280, 0, .09, "square", .08); tone(540, .02, .09, "square", .05); };
 const sndThud = () => tone(130, 0, .12, "sine", .1);
-const sndRed = () => { tone(392, 0, .1, "square", .07); tone(587, .06, .12, "square", .07); };
-const sndGold = () => [1047,1319,1568].forEach((f,i)=>tone(f, i*.06, .16, "triangle", .09));
-const sndRainbow = () => [523,659,784,1047,1319,1568,2093].forEach((f,i)=>tone(f, i*.05, .2, "triangle", .09));
+const sndRed = () => { tone(392, 0, .1, "square", .08); tone(587, .06, .12, "square", .08); tone(784, .12, .18, "square", .08); tone(120, 0, .2, "sine", .15); };
+const sndGold = () => { [1047,1319,1568,2093].forEach((f,i)=>tone(f, i*.06, .18, "triangle", .09)); [523,659,784].forEach((f,i)=>tone(f, i*.06, .24, "triangle", .05)); };
+const sndRainbow = () => { [523,659,784,1047,1319,1568,2093].forEach((f,i)=>tone(f, i*.05, .22, "triangle", .09)); [262,330,392,523].forEach(f=>tone(f, .3, .5, "triangle", .05)); };
 const sndGood = () => [523,659,784,1047].forEach((f,i)=>tone(f, i*.09, .16, "triangle", .08));
 const sndBad = () => { tone(220, 0, .25, "sawtooth", .06); tone(160, .1, .3, "sawtooth", .06); };
 const sndFanfare = () => [523,523,523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f, i*.11, .22, "triangle", .09));
@@ -318,6 +331,7 @@ $("muteBtn").addEventListener("click", () => {
   $("muteBtn").textContent = muted ? "🔇 音OFF" : "🔊 音ON";
   if (!muted) sndStop();
 });
+$("skipBtn").addEventListener("click", () => { skipReq = true; showSkip(false); $("announce").classList.remove("show"); });
 
 /* ===== BGM（シンセ・ループ） ===== */
 const mf = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -362,9 +376,24 @@ function announce(big, small, holdMs, rainbow) {
   b.textContent = big; b.className = "big" + (rainbow ? " rainbow" : "");
   a.querySelector(".small").textContent = small || "";
   a.classList.remove("show"); void a.offsetWidth; a.classList.add("show");
-  return wait(T(holdMs || 1500));
+  return swait(holdMs || 1500).then(() => { if (skipReq) a.classList.remove("show"); });
 }
-function doFlash() { const f = $("flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
+function doFlash() { fxFlash("#ffffff"); }
+function fxFlash(color) { const f = $("flash"); f.style.background = color; f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
+function tierFx(cell, tier) {
+  if (tier === "red") {
+    fxFlash("rgba(255,40,60,.30)");
+    sparkle(cell, "#ff5d6e"); sparkle(cell, "#ff2038");
+  } else if (tier === "gold") {
+    fxFlash("rgba(255,200,60,.42)");
+    sparkle(cell, "#ffcf4d"); sparkle(cell, "#ffb03a");
+    confetti(14);
+  } else if (tier === "rainbow") {
+    fxFlash("rgba(255,255,255,.75)");
+    ["#ff5d7e","#ffd968","#7dffb0","#7ec8ff","#c99aff"].forEach(c => sparkle(cell, c));
+    confetti(34);
+  }
+}
 function confetti(n) {
   if (FAST) return;
   const box = $("confetti"), colors = ["#ffd968","#ff5d7e","#7dffb0","#7ec8ff","#c99aff","#fff"];
@@ -556,16 +585,18 @@ async function spinEventReel(pool, finals, all) {
     cells[i].querySelector(".esym").textContent = finals[i].sym;
     cells[i].querySelector(".ename").textContent = finals[i].name || "";
   };
+  showSkip(true);
   if (all) {
-    await wait(T(1250));
+    await swait(1250);
     [0,1,2].forEach(stopOne);
     sndStop(); cells.forEach(c => sparkle(c));
   } else {
     for (let i = 0; i < 3; i++) {
-      await wait(T(700 + i*520));
+      await swait(700 + i*520);
       stopOne(i); sndStop(); sparkle(cells[i]);
     }
   }
+  showSkip(false);
   return finals;
 }
 
@@ -646,24 +677,30 @@ async function spinStats(stageIdx) {
   const table = S.rush ? RUSH_TABLE : GAIN_TABLE;
   const cells = STATS.map(s => $("cell-"+s.key));
   cells.forEach(c => { c.classList.add("spinning"); c.classList.remove("stop","stop-red","stop-gold","stop-rainbow"); const ge = c.querySelector(".gain"); ge.className = "gain"; });
+  showSkip(true);
+  const stoppedFlags = [false, false, false, false, false];
   const iv = setInterval(() => {
-    STATS.forEach((s,i) => { if (!cells[i].classList.contains("stop")) cells[i].querySelector(".gain").textContent = "+" + Math.floor(Math.random()*16); });
+    STATS.forEach((s,i) => { if (!stoppedFlags[i]) cells[i].querySelector(".gain").textContent = "+" + Math.floor(Math.random()*16); });
     sndTick();
   }, 65);
   const boost = S.revived ? 1.5 : 1;
   const rankUps = [];
   let rainbowHit = null;
   for (let i = 0; i < STATS.length; i++) {
-    await wait(T(620 + i*580));
+    await swait(620 + i*580);
     const s = STATS[i];
     const oldV = S.stats[s.key], oldR = rankOf(oldV);
     let g = rollGain(table);
     g = Math.round(g * boost);
     const tier = tierOf(g);
     S.stats[s.key] += g;
+    stoppedFlags[i] = true;
     const cell = cells[i];
     cell.classList.remove("spinning");
-    cell.classList.add(tier === "red" ? "stop-red" : tier === "gold" ? "stop-gold" : tier === "rainbow" ? "stop-rainbow" : "stop");
+    cell.classList.add("stop");
+    if (tier === "red") cell.classList.add("stop-red");
+    if (tier === "gold") cell.classList.add("stop-gold");
+    if (tier === "rainbow") cell.classList.add("stop-rainbow");
     const gainEl = cell.querySelector(".gain");
     gainEl.textContent = "+" + g;
     gainEl.classList.add(tier === "zero" ? "zero" : "plus");
@@ -676,14 +713,14 @@ async function spinStats(stageIdx) {
     const badge = cell.querySelector(".srank");
     badge.className = "srank r" + newR; badge.textContent = newR;
     if (rankIdx(newR) > rankIdx(oldR)) { badge.classList.add("pop"); rankUps.push({ name: s.name, r: newR }); }
-    if (tier === "rainbow") { sndRainbow(); sparkle(cell, "#c99aff"); rainbowHit = s.name; }
-    else if (tier === "gold") { sndGold(); sparkle(cell, "#ffcf4d"); }
-    else if (tier === "red") { sndRed(); sparkle(cell, "#ff5d6e"); }
+    if (tier === "rainbow") { sndRainbow(); tierFx(cell, "rainbow"); rainbowHit = s.name; }
+    else if (tier === "gold") { sndGold(); tierFx(cell, "gold"); }
+    else if (tier === "red") { sndRed(); tierFx(cell, "red"); }
     else if (tier === "zero") sndThud();
     else { sndStop(); sparkle(cell); }
   }
   clearInterval(iv);
-  if (rainbowHit) { confetti(36); await announce("虹ボーナス！", `${rainbowHit} +15`, 1200, true); }
+  if (rainbowHit) { await announce("虹ボーナス！", `${rainbowHit} +15`, 1200, true); }
   const bigUps = rankUps.filter(u => u.r === "A" || u.r === "S");
   if (bigUps.length) { sndRankUp(); await announce("ランクアップ！", bigUps.map(u=>`${u.name} ${u.r}`).join(" ／ "), 1200); }
   if (S.examPassed) {
@@ -701,6 +738,7 @@ async function spinStats(stageIdx) {
     BGM.setMode("normal");
     glog("異世界ラッシュは終わってしまった…");
   }
+  showSkip(false);
   renderStatus();
 }
 function checkSkillMilestones() {
@@ -720,7 +758,7 @@ async function phaseRecruit(hi, next) {
   setMain("声をかける", async () => {
     setMain("……", null, true);
     sndDrum();
-    await wait(T(650));
+    await swait(650);
     if (h.check()) {
       S.party.push(h); S.fame += 300;
       S.chron.push(`仲間に ― ${h.name}が仲間になった`);
@@ -738,44 +776,47 @@ async function phaseRecruit(hi, next) {
   });
 }
 
-/* ギルド登録試験 */
+/* ギルド登録試験（ステータス判定） */
 async function phaseExam() {
-  setStage("ギルド登録試験", "剣の紋章3つで一発合格", 0, 0);
+  setStage("ギルド登録試験", "ステータス合計で合否が決まる", 0, 0);
   showChar("img/hero.webp");
-  await announce("ギルド登録試験", "運命の判定", 1100);
-  glog("冒険者ギルドの登録試験です。剣の紋章を3つ揃えてみせましょう");
-  const pool = [{sym:"⚔",name:"剣"},{sym:"★",name:"星"},{sym:"✚",name:"回復"},{sym:"◆",name:"宝石"},{sym:"7",name:"七"}];
-  showEventReels();
+  hideEventReels(); renderStatCells();
+  await announce("ギルド登録試験", "ステータス判定", 1100);
+  glog(`登録試験はステータス審査です。現在の合計は ${total()}。140以上で一発合格、105以上で合格、75以上で仮登録です`);
   setMain("試験を受ける", async () => {
-    setMain("回転中…", null, true);
-    const finals = [0,1,2].map(() => {
-      const r = Math.random();
-      const sym = r < 0.42 ? "⚔" : pool[1+Math.floor(Math.random()*4)].sym;
-      return pool.find(p=>p.sym===sym);
-    });
-    await spinEventReel(pool, finals);
-    const swords = finals.filter(f=>f.sym==="⚔").length;
-    const same = finals[0].sym === finals[1].sym && finals[1].sym === finals[2].sym;
-    if (swords === 3) {
-      STATS.forEach(s => S.stats[s.key] += 5); S.fame += 300;
-      S.chron.push("ギルド登録試験 ― 剣の紋章3つで一発合格");
+    setMain("審査中…", null, true);
+    showSkip(true);
+    sndDrum();
+    await swait(900);
+    doFlash();
+    await swait(500);
+    showSkip(false);
+    const t = total();
+    if (t >= 140) {
+      STATS.forEach(s => S.stats[s.key] += 5); S.fame += 300; S.examPassed = true;
+      S.chron.push("ギルド登録試験 ― 一発合格（ステータス審査）");
       confetti(70); sndFanfare();
       await announce("一発合格！", "全ステータス+5 ／ 名声+300人", 1500);
-      glog("見事、剣の紋章3つ！一発合格です");
-    } else if (same) {
-      STATS.forEach(s => S.stats[s.key] += 3); S.fame += 150;
-      S.chron.push("ギルド登録試験 ― 紋章3つ揃いで合格");
+      glog("見事なステータス！文句なしの一発合格です");
+    } else if (t >= 105) {
+      STATS.forEach(s => S.stats[s.key] += 3); S.fame += 150; S.examPassed = true;
+      S.chron.push("ギルド登録試験 ― 合格（ステータス審査）");
       sndGood();
       await announce("合格！", "全ステータス+3 ／ 名声+150人", 1300);
-      glog("紋章3つ揃い、合格です");
-    } else {
-      S.fame += 50;
-      S.chron.push("ギルド登録試験 ― なんとか合格");
+      glog("無事合格です。冒険者として登録されました");
+    } else if (t >= 75) {
+      S.fame += 50; S.examPassed = true;
+      S.chron.push("ギルド登録試験 ― 仮登録（ステータス不足）");
       sndGood();
-      await announce("合格", "名声+50人", 1100);
-      glog("……合格は合格です。ここから巻き返しましょう");
+      await announce("仮登録", "名声+50人", 1100);
+      glog("ステータス不足で仮登録です。実績で挽回しましょう");
+    } else {
+      S.examPassed = false;
+      S.chron.push("ギルド登録試験 ― 不合格（女神の口利きで仮登録）");
+      sndBad();
+      await announce("不合格…", "でも女神の口利きで仮登録", 1300);
+      glog("不合格でしたが、私の口利きで仮登録にしておきました。名声ボーナスは付きません");
     }
-    S.examPassed = true;
     renderStatCells(); renderStatus();
     setMain(STAGES[1].name + "へ", go(() => phaseStage(1)));
   });
@@ -794,7 +835,7 @@ async function phaseFame() {
   setMain("噂を広げる", async function push() {
     setMain("広がり中…", null, true); setSub(null);
     sndDrum();
-    await wait(T(750));
+    await swait(750);
     const prob = 0.88 - (step+1)*0.11;
     if (Math.random() < prob) {
       step++; S.fame = Math.max(S.fame, FAME_LADDER[step]);
@@ -859,12 +900,14 @@ async function phaseMaou(revenge) {
   glog(`決戦の時。あなたの戦闘力（筋力+魔力）は ${power}。女魔王に届くか…？`);
   setMain("魔王に挑む", async () => {
     setMain("決戦中…", null, true);
+    showSkip(true);
     sndDrum();
-    await wait(T(900));
+    await swait(900);
     doFlash();
     $("playPanel").classList.remove("shake"); void $("playPanel").offsetWidth; $("playPanel").classList.add("shake");
     sndDrum();
-    await wait(T(900));
+    await swait(900);
+    showSkip(false);
     $("vignette").classList.remove("go");
     const canWin = power >= 105;
     const canRescue = power >= 125 && (S.stats.cha >= 60 || S.stats.int >= 64);
