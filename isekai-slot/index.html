@@ -9,105 +9,171 @@
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body {
     font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
-    color:#f3eede; min-height:100vh;
-    background:linear-gradient(rgba(20,16,31,.90), rgba(20,16,31,.95)), url("img/bg.png") center top / cover fixed, #14101f;
+    color:#f3eede; min-height:100vh; overflow-x:hidden;
+    background:linear-gradient(rgba(16,11,28,.82), rgba(16,11,28,.93)), url("img/bg.png") center top / cover fixed, #100b1c;
   }
-  .wrap { max-width:520px; margin:0 auto; padding:14px 14px 40px; }
-  header.top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .wrap { max-width:520px; margin:0 auto; padding:14px 14px 44px; position:relative; }
+  header.top { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
   header.top a { color:#cbb8ff; text-decoration:none; font-size:13px; }
-  .mute-btn { background:#2a2145; color:#f3eede; border:1px solid #574a85; border-radius:999px; padding:6px 14px; font-size:13px; cursor:pointer; }
-  h1 { font-size:27px; text-align:center; letter-spacing:.04em; color:#ffe9a8; text-shadow:0 2px 10px rgba(255,190,60,.35); margin:6px 0 2px; }
-  .sub { text-align:center; font-size:13px; color:#cdbff2; margin-bottom:12px; }
-  .kv { width:100%; border-radius:14px; display:block; box-shadow:0 8px 28px rgba(0,0,0,.5); }
-  .panel { background:rgba(30,23,54,.92); border:1px solid #574a85; border-radius:16px; padding:16px 14px; margin-top:14px; }
+  .mute-btn { background:rgba(42,33,69,.9); color:#f3eede; border:1px solid #574a85; border-radius:999px; padding:6px 14px; font-size:13px; cursor:pointer; }
+  h1.logo {
+    font-size:30px; text-align:center; letter-spacing:.05em; margin:8px 0 2px; font-weight:900;
+    background:linear-gradient(180deg,#fff3c4,#ffd968 45%,#e8963c); -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 2px 8px rgba(255,180,60,.35));
+  }
+  .sub { text-align:center; font-size:13px; color:#d9ccff; margin-bottom:12px; text-shadow:0 1px 4px #000; }
+  .kv-wrap { border-radius:16px; overflow:hidden; box-shadow:0 10px 34px rgba(0,0,0,.6), 0 0 0 2px rgba(255,217,104,.35); position:relative; }
+  .kv { width:100%; display:block; animation:kenburns 18s ease-in-out infinite alternate; }
+  @keyframes kenburns { from { transform:scale(1); } to { transform:scale(1.07); } }
+  .kv-wrap::after { content:""; position:absolute; inset:0; background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.20) 48%,transparent 62%); transform:translateX(-120%); animation:shine 4.5s ease-in-out infinite; pointer-events:none; }
+  @keyframes shine { 0%,55% { transform:translateX(-120%);} 85%,100% { transform:translateX(120%);} }
+  .panel {
+    background:linear-gradient(180deg, rgba(43,30,82,.94), rgba(26,18,48,.96));
+    border:1px solid rgba(160,130,255,.35); border-radius:18px; padding:16px 14px; margin-top:14px;
+    box-shadow:0 12px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
+    position:relative;
+  }
   .hidden { display:none !important; }
   .btn {
-    display:block; width:100%; padding:15px; border:none; border-radius:999px; cursor:pointer;
-    font-size:18px; font-weight:800; letter-spacing:.06em; color:#2a1503;
-    background:linear-gradient(180deg,#ffd968,#f0a832); box-shadow:0 4px 0 #a96f14, 0 8px 18px rgba(0,0,0,.4);
+    display:block; width:100%; padding:16px; border:none; border-radius:999px; cursor:pointer;
+    font-size:19px; font-weight:900; letter-spacing:.08em; color:#331c02;
+    background:linear-gradient(180deg,#ffe27a,#f5ae35 55%,#e08e1d); box-shadow:0 5px 0 #9c6410, 0 10px 22px rgba(0,0,0,.5), inset 0 1px 0 #fff8;
+    animation:btnpulse 1.6s ease-in-out infinite;
   }
-  .btn:active { transform:translateY(2px); box-shadow:0 2px 0 #a96f14; }
-  .btn:disabled { opacity:.45; cursor:default; transform:none; }
-  .btn.sub2 { background:linear-gradient(180deg,#8f7bd8,#6a4fc0); color:#fff; box-shadow:0 4px 0 #453078, 0 8px 18px rgba(0,0,0,.4); font-size:15px; padding:12px; margin-top:10px; }
-  .count { text-align:center; font-size:12px; color:#b7a8e0; margin-top:10px; }
+  @keyframes btnpulse { 0%,100% { filter:brightness(1);} 50% { filter:brightness(1.13);} }
+  .btn:active { transform:translateY(3px); box-shadow:0 2px 0 #9c6410; }
+  .btn:disabled { opacity:.5; cursor:default; transform:none; animation:none; }
+  .btn.sub2 { background:linear-gradient(180deg,#9a83e0,#6a4fc0); color:#fff; box-shadow:0 4px 0 #453078, 0 8px 18px rgba(0,0,0,.4); font-size:15px; padding:12px; margin-top:10px; animation:none; }
+  .count { text-align:center; font-size:12px; color:#c4b2f2; margin-top:10px; }
   .ad-slot { margin:16px auto 0; text-align:center; min-height:50px; }
-  .howto { font-size:13px; line-height:1.9; color:#ddd3f5; }
+  .howto { font-size:13px; line-height:1.9; color:#e2d8fa; }
   .howto h2 { font-size:15px; color:#ffe9a8; margin-bottom:4px; }
-  footer { text-align:center; font-size:11px; color:#8d7fb8; margin-top:22px; line-height:1.8; }
+  footer { text-align:center; font-size:11px; color:#9a89c4; margin-top:22px; line-height:1.8; }
   footer a { color:#cbb8ff; }
 
   /* ステータスバー */
-  .statusbar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
-  .chip { background:#241a44; border:1px solid #574a85; border-radius:999px; padding:4px 10px; font-size:12px; color:#e8defc; }
-  .chip b { color:#ffd968; }
-  .chip.gold { border-color:#c9973f; color:#ffe9a8; }
-  .stage-head { text-align:center; margin-bottom:8px; }
-  .stage-name { font-size:20px; font-weight:800; color:#ffe9a8; }
-  .stage-count { font-size:12px; color:#b7a8e0; margin-top:2px; }
-  .pbar { height:8px; background:#241a44; border-radius:99px; overflow:hidden; margin:8px 0 4px; }
-  .pbar > div { height:100%; background:linear-gradient(90deg,#8f7bd8,#ffd968); width:0%; transition:width .4s; }
+  .statusbar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; align-items:center; }
+  .chip { background:rgba(20,13,40,.85); border:1px solid rgba(160,130,255,.4); border-radius:999px; padding:4px 11px; font-size:12px; color:#e8defc; }
+  .chip b { color:#ffd968; font-size:13px; }
+  .chip.gold { border-color:#c9973f; color:#ffe9a8; background:rgba(60,40,8,.55); }
+  .chip.partner { padding:2px 10px 2px 2px; display:inline-flex; align-items:center; gap:6px; }
+  .chip.partner img { width:22px; height:22px; border-radius:50%; object-fit:cover; object-position:top; }
+  .stage-head { text-align:center; margin-bottom:6px; }
+  .stage-name { font-size:22px; font-weight:900; color:#ffe9a8; text-shadow:0 2px 10px rgba(255,190,60,.35); }
+  .stage-count { font-size:12px; color:#c4b2f2; margin-top:2px; }
+  .segbar { display:flex; gap:5px; justify-content:center; margin:9px 0 4px; }
+  .segbar span { width:34px; height:7px; border-radius:99px; background:#241a44; border:1px solid rgba(160,130,255,.3); }
+  .segbar span.on { background:linear-gradient(90deg,#8f7bd8,#ffd968); box-shadow:0 0 8px rgba(255,217,104,.6); }
+
+  /* 女神ログ */
+  .goddess { display:flex; gap:10px; align-items:center; background:rgba(20,13,40,.8); border:1px solid rgba(160,130,255,.35); border-radius:14px; padding:8px 12px 8px 8px; margin-top:8px; }
+  .goddess img { width:54px; height:54px; object-fit:cover; object-position:top; border-radius:10px; box-shadow:0 0 0 2px rgba(255,217,104,.4); }
+  .goddess .glog { font-size:13.5px; line-height:1.65; color:#f4eeff; animation:fadeSlide .35s ease; }
+  @keyframes fadeSlide { from { opacity:0; transform:translateY(4px);} to { opacity:1; transform:none;} }
 
   /* 能力リール */
-  .reels { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:10px 0; }
-  .cell { background:#1b1335; border:2px solid #574a85; border-radius:12px; padding:8px 2px 7px; text-align:center; }
-  .cell .gain { font-size:24px; font-weight:900; color:#fff; line-height:1.1; min-height:28px; }
+  .reels { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:12px 0; }
+  .cell {
+    background:linear-gradient(180deg,#2b1e52,#180f30); border:2px solid #574a85; border-radius:14px;
+    padding:9px 2px 8px; text-align:center; position:relative; overflow:visible;
+    box-shadow:inset 0 2px 8px rgba(0,0,0,.5);
+  }
+  .cell .gain { font-size:25px; font-weight:900; color:#fff; line-height:1.1; min-height:29px; text-shadow:0 2px 6px rgba(0,0,0,.6); }
   .cell .gain.plus { color:#7dffb0; }
-  .cell .sname { font-size:11px; color:#b7a8e0; margin-top:2px; }
-  .cell .sval { font-size:13px; font-weight:700; }
-  .cell .srank { display:inline-block; font-size:10px; font-weight:800; border-radius:4px; padding:0 5px; margin-left:3px; background:#3a2a63; color:#cdbff2; }
-  .cell .srank.rC { background:#2c5f8a; color:#fff; } .cell .srank.rB { background:#2e7d4f; color:#fff; }
-  .cell .srank.rA { background:#b06a12; color:#fff; } .cell .srank.rS { background:#c22e4a; color:#fff; }
-  .cell.flash { border-color:#ffd968; box-shadow:0 0 12px rgba(255,217,104,.55); }
+  .cell.spinning .gain { filter:blur(1.5px); color:#d9ccff; }
+  .cell .sname { font-size:11px; color:#c4b2f2; margin-top:2px; }
+  .cell .sval { font-size:14px; font-weight:800; }
+  .cell .srank { display:inline-block; font-size:10px; font-weight:900; border-radius:4px; padding:0 5px; margin-left:3px; background:#3a2a63; color:#cdbff2; }
+  .srank.rC { background:#2c5f8a !important; color:#fff !important; } .srank.rB { background:#2e7d4f !important; color:#fff !important; }
+  .srank.rA { background:#b06a12 !important; color:#fff !important; } .srank.rS { background:#c22e4a !important; color:#fff !important; box-shadow:0 0 8px rgba(255,80,110,.7); }
+  .srank.pop { animation:rankpop .6s ease; }
+  @keyframes rankpop { 0% { transform:scale(1);} 40% { transform:scale(1.9) rotate(-8deg);} 100% { transform:scale(1);} }
+  .cell.stop { animation:cellstop .38s ease; border-color:#ffd968; box-shadow:0 0 16px rgba(255,217,104,.55), inset 0 2px 8px rgba(0,0,0,.5); }
+  @keyframes cellstop { 0% { transform:scale(1);} 35% { transform:scale(1.13);} 100% { transform:scale(1);} }
+  .floatgain {
+    position:absolute; left:50%; top:2px; transform:translateX(-50%); font-size:19px; font-weight:900; color:#7dffb0;
+    text-shadow:0 2px 6px #000, 0 0 12px rgba(125,255,176,.8); pointer-events:none; animation:floatup 1s ease-out forwards; z-index:5; white-space:nowrap;
+  }
+  @keyframes floatup { 0% { opacity:0; transform:translate(-50%,6px) scale(.7);} 20% { opacity:1; transform:translate(-50%,0) scale(1.15);} 100% { opacity:0; transform:translate(-50%,-34px) scale(1);} }
+  .spark { position:absolute; width:7px; height:7px; border-radius:50%; background:#ffd968; pointer-events:none; z-index:6; box-shadow:0 0 8px #ffd968; }
 
   /* イベントリール */
   .ereels { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0; }
-  .ecell { background:#1b1335; border:2px solid #574a85; border-radius:14px; padding:16px 4px; text-align:center; min-height:96px; display:flex; flex-direction:column; justify-content:center; }
-  .ecell .esym { font-size:34px; line-height:1.15; color:#ffe9a8; font-weight:900; }
-  .ecell .ename { font-size:12px; color:#e8defc; margin-top:4px; font-weight:700; }
-  .ecell.flash { border-color:#ffd968; box-shadow:0 0 14px rgba(255,217,104,.6); }
+  .ecell {
+    background:linear-gradient(180deg,#2b1e52,#180f30); border:2px solid #574a85; border-radius:16px;
+    padding:16px 4px; text-align:center; min-height:104px; display:flex; flex-direction:column; justify-content:center; position:relative;
+    box-shadow:inset 0 2px 10px rgba(0,0,0,.55);
+  }
+  .ecell .esym { font-size:38px; line-height:1.15; color:#ffe9a8; font-weight:900; text-shadow:0 2px 8px rgba(0,0,0,.6); }
+  .ecell .ename { font-size:12.5px; color:#e8defc; margin-top:5px; font-weight:700; }
+  .ecell.spinning .esym { filter:blur(2px); }
+  .ecell.stop { animation:cellstop .4s ease; border-color:#ffd968; box-shadow:0 0 18px rgba(255,217,104,.65), inset 0 2px 10px rgba(0,0,0,.55); }
 
-  .goddess { display:flex; gap:10px; align-items:center; background:#241a44; border:1px solid #574a85; border-radius:12px; padding:8px 10px; }
-  .goddess img { width:52px; height:52px; object-fit:cover; object-position:top; border-radius:8px; }
-  .goddess .glog { font-size:13px; line-height:1.6; color:#f0e8ff; }
-  .evimg { width:100%; max-height:300px; object-fit:cover; object-position:top; border-radius:12px; display:block; margin:10px 0; }
+  .evimg { width:100%; max-height:320px; object-fit:cover; object-position:top; border-radius:14px; display:block; margin:12px 0 2px; box-shadow:0 8px 24px rgba(0,0,0,.5); animation:imgin .6s ease; }
+  @keyframes imgin { from { opacity:0; transform:scale(.96);} to { opacity:1; transform:scale(1);} }
   .ladder { display:flex; flex-wrap:wrap; gap:5px; margin:10px 0; }
-  .ladder span { font-size:11px; padding:4px 8px; border-radius:99px; background:#241a44; border:1px solid #574a85; color:#b7a8e0; }
-  .ladder span.on { background:#f0a832; border-color:#ffd968; color:#2a1503; font-weight:800; }
+  .ladder span { font-size:11px; padding:4px 9px; border-radius:99px; background:#241a44; border:1px solid #574a85; color:#b7a8e0; transition:all .3s; }
+  .ladder span.on { background:linear-gradient(180deg,#ffd968,#f0a832); border-color:#ffe9a8; color:#331c02; font-weight:800; box-shadow:0 0 10px rgba(255,217,104,.6); transform:scale(1.08); }
+
+  /* アナウンス＆演出オーバーレイ */
+  #announce {
+    position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    pointer-events:none; z-index:60; opacity:0;
+  }
+  #announce.show { animation:annIn 2s ease forwards; }
+  #announce .big {
+    font-size:40px; font-weight:900; letter-spacing:.06em; color:#ffe9a8; text-align:center; padding:0 16px;
+    text-shadow:0 0 24px rgba(255,170,40,.85), 0 4px 0 #7a4a08, 0 8px 30px rgba(0,0,0,.8);
+  }
+  #announce .small { font-size:16px; font-weight:700; color:#fff; margin-top:8px; text-shadow:0 2px 10px #000; text-align:center; padding:0 16px; }
+  @keyframes annIn { 0% { opacity:0; transform:scale(1.7);} 12% { opacity:1; transform:scale(1);} 80% { opacity:1; transform:scale(1);} 100% { opacity:0; transform:scale(.96);} }
+  #flash { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:55; }
+  #flash.go { animation:flashgo .45s ease-out; }
+  @keyframes flashgo { 0% { opacity:.85;} 100% { opacity:0;} }
+  #vignette { position:fixed; inset:0; pointer-events:none; z-index:50; opacity:0; box-shadow:inset 0 0 120px 40px rgba(160,10,30,.55); }
+  #vignette.go { animation:vig 1.6s ease-in-out infinite; }
+  @keyframes vig { 0%,100% { opacity:.25;} 50% { opacity:.8;} }
+  #confetti { position:fixed; inset:0; pointer-events:none; z-index:58; overflow:hidden; }
+  .confetto { position:absolute; top:-14px; width:9px; height:14px; border-radius:2px; animation:confFall linear forwards; }
+  @keyframes confFall { to { transform:translateY(105vh) rotate(720deg); } }
+  .shake { animation:shk .45s ease; }
+  @keyframes shk { 0%,100% { transform:translateX(0);} 20% { transform:translateX(-7px);} 40% { transform:translateX(6px);} 60% { transform:translateX(-4px);} 80% { transform:translateX(3px);} }
 
   /* 結果カード */
-  .card { background:linear-gradient(180deg,#2b1e52,#1d1438); border:2px solid #c9973f; border-radius:16px; overflow:hidden; }
-  .card img.main { width:100%; max-height:330px; object-fit:cover; object-position:top; display:block; }
-  .card .body { padding:14px; }
-  .rank-badge { display:inline-block; font-size:13px; font-weight:900; padding:3px 12px; border-radius:99px; background:#3a2a63; color:#fff; }
-  .rank-badge.big { background:linear-gradient(90deg,#c22e4a,#f0a832); }
-  .card h2 { font-size:22px; color:#ffe9a8; margin:8px 0 2px; line-height:1.35; }
-  .card .title { font-size:14px; color:#cdbff2; }
+  .card { background:linear-gradient(180deg,#2b1e52,#1d1438); border:2px solid #c9973f; border-radius:18px; overflow:hidden; box-shadow:0 16px 40px rgba(0,0,0,.55); position:relative; }
+  .card::after { content:""; position:absolute; inset:0; background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.13) 50%,transparent 65%); transform:translateX(-130%); animation:shine 5s ease-in-out infinite; pointer-events:none; }
+  .card img.main { width:100%; max-height:340px; object-fit:cover; object-position:top; display:block; }
+  .card .body { padding:16px 14px; }
+  .rank-badge { display:inline-block; font-size:14px; font-weight:900; padding:4px 14px; border-radius:99px; background:#3a2a63; color:#fff; }
+  .rank-badge.big { background:linear-gradient(90deg,#c22e4a,#f0a832); box-shadow:0 0 16px rgba(240,168,50,.7); animation:rankpop .7s ease .2s both; }
+  .card h2 { font-size:23px; color:#ffe9a8; margin:9px 0 2px; line-height:1.35; }
+  .card .title { font-size:13.5px; color:#cdbff2; }
   .kv-row { display:flex; gap:8px; margin-top:12px; }
-  .kv-box { flex:1; background:#1b1335; border:1px solid #574a85; border-radius:10px; padding:8px; text-align:center; }
+  .kv-box { flex:1; background:#1b1335; border:1px solid #574a85; border-radius:10px; padding:8px 4px; text-align:center; }
   .kv-box .k { font-size:10px; color:#b7a8e0; }
   .kv-box .v { font-size:16px; font-weight:800; color:#ffd968; margin-top:2px; }
   table.stats { width:100%; border-collapse:collapse; margin-top:12px; font-size:14px; }
-  table.stats td { padding:5px 2px; border-bottom:1px solid #3a2a63; }
+  table.stats td { padding:6px 2px; border-bottom:1px solid #3a2a63; }
   table.stats td:last-child { text-align:right; font-weight:700; }
-  .love { margin-top:12px; font-size:14px; line-height:1.7; background:#1b1335; border:1px solid #574a85; border-radius:10px; padding:10px 12px; }
-  .chron { margin-top:14px; font-size:13px; line-height:1.9; color:#ddd3f5; }
+  .love { margin-top:12px; font-size:13.5px; line-height:1.75; background:#1b1335; border:1px solid #574a85; border-radius:10px; padding:10px 12px; }
+  .chron { font-size:13px; line-height:1.95; color:#ddd3f5; }
   .chron h3 { font-size:14px; color:#ffe9a8; margin-bottom:4px; }
-  .x-btn { background:#000; color:#fff; box-shadow:0 4px 0 #333, 0 8px 18px rgba(0,0,0,.4); margin-top:12px; }
+  .x-btn { background:#000; color:#fff; box-shadow:0 4px 0 #333, 0 8px 18px rgba(0,0,0,.4); margin-top:12px; animation:none; }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="wrap">
   <header class="top">
     <a href="../">← ぴよぴよゲームズ</a>
     <button class="mute-btn" id="muteBtn">🔊 音ON</button>
   </header>
 
-  <h1>異世界転生スロット</h1>
+  <h1 class="logo">異世界転生スロット</h1>
   <p class="sub">スロットを回して、異世界人生を駆け上がれ！</p>
 
   <!-- スタート -->
   <section id="startPanel">
-    <img class="kv" src="img/kv.png" alt="異世界転生スロット">
+    <div class="kv-wrap"><img class="kv" src="img/kv.png" alt="異世界転生スロット"></div>
     <div class="panel">
       <p class="howto">転生先も、チート能力も、ステータスの伸びも、ぜんぶスロット次第。回して回して名声を集め、最後は女魔王との決戦へ。君の転生は伝説になるか、笑い話になるか。</p>
       <button class="btn" id="startBtn" style="margin-top:12px;">転生する</button>
@@ -122,7 +188,7 @@
     <div class="stage-head">
       <div class="stage-name" id="stageName">転生</div>
       <div class="stage-count" id="stageCount"></div>
-      <div class="pbar"><div id="pbarFill"></div></div>
+      <div class="segbar" id="segBar"></div>
     </div>
     <div class="goddess">
       <img src="img/goddess.png" alt="女神">
@@ -171,6 +237,11 @@
   </footer>
 </div>
 
+<div id="flash"></div>
+<div id="vignette"></div>
+<div id="confetti"></div>
+<div id="announce"><div class="big"></div><div class="small"></div></div>
+
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -179,9 +250,13 @@ const STATS = [
   { key:"cha", name:"魅力" }, { key:"luk", name:"運" }
 ];
 const rankOf = v => v >= 90 ? "S" : v >= 70 ? "A" : v >= 55 ? "B" : v >= 40 ? "C" : "D";
+const rankIdx = r => ["D","C","B","A","S"].indexOf(r);
 const fmt = n => n >= 10000 ? (Math.round(n/1000)/10).toLocaleString("ja-JP") + "万人" : Math.round(n).toLocaleString("ja-JP") + "人";
 const fmtNum = n => Math.round(n).toLocaleString("ja-JP");
 const wpick = list => { let t = list.reduce((a,x)=>a+x.w,0), r = Math.random()*t; for (const x of list) { r -= x.w; if (r <= 0) return x; } return list[list.length-1]; };
+const FAST = new URLSearchParams(location.search).has("fast");
+const T = ms => FAST ? Math.min(ms, 30) : ms;
+function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
 
 /* ===== 音（Web Audio合成） ===== */
 let actx = null, muted = false;
@@ -195,12 +270,72 @@ function tone(f, t, d, type, g) {
     o.connect(gn).connect(a.destination); o.start(s); o.stop(s + d);
   } catch (e) {}
 }
-const sndTick = () => tone(1200 + Math.random()*300, 0, .03, "square", .025);
-const sndStop = () => { tone(300, 0, .08, "square", .07); tone(520, .02, .08, "square", .05); };
+const sndTick = () => tone(1200 + Math.random()*300, 0, .03, "square", .022);
+const sndStop = () => { tone(280, 0, .09, "square", .08); tone(540, .02, .09, "square", .05); };
 const sndGood = () => [523,659,784,1047].forEach((f,i)=>tone(f, i*.09, .16, "triangle", .08));
 const sndBad = () => { tone(220, 0, .25, "sawtooth", .06); tone(160, .1, .3, "sawtooth", .06); };
-const sndFanfare = () => [523,523,523,659,784,1047,784,1047].forEach((f,i)=>tone(f, i*.11, .2, "triangle", .09));
+const sndFanfare = () => [523,523,523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f, i*.11, .22, "triangle", .09));
+const sndRankUp = () => [784,988,1175,1568].forEach((f,i)=>tone(f, i*.07, .18, "square", .06));
+const sndDrum = () => { tone(120, 0, .2, "sine", .16); tone(90, .05, .25, "sine", .14); };
 $("muteBtn").addEventListener("click", () => { muted = !muted; $("muteBtn").textContent = muted ? "🔇 音OFF" : "🔊 音ON"; if (!muted) sndStop(); });
+
+/* ===== 演出ヘルパー ===== */
+function announce(big, small, holdMs) {
+  const a = $("announce");
+  a.querySelector(".big").textContent = big;
+  a.querySelector(".small").textContent = small || "";
+  a.classList.remove("show"); void a.offsetWidth; a.classList.add("show");
+  return wait(T(holdMs || 1500));
+}
+function doFlash() { const f = $("flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
+function confetti(n) {
+  if (FAST) return;
+  const box = $("confetti"), colors = ["#ffd968","#ff5d7e","#7dffb0","#7ec8ff","#c99aff","#fff"];
+  for (let i = 0; i < (n || 60); i++) {
+    const d = document.createElement("div");
+    d.className = "confetto";
+    d.style.left = Math.random()*100 + "vw";
+    d.style.background = colors[Math.floor(Math.random()*colors.length)];
+    d.style.animationDuration = (1.6 + Math.random()*1.6) + "s";
+    d.style.animationDelay = (Math.random()*0.5) + "s";
+    d.style.transform = "rotate(" + Math.random()*360 + "deg)";
+    box.appendChild(d);
+    setTimeout(() => d.remove(), 4200);
+  }
+}
+function sparkle(el) {
+  if (FAST || !el) return;
+  const r = el.getBoundingClientRect();
+  for (let i = 0; i < 7; i++) {
+    const s = document.createElement("div");
+    s.className = "spark";
+    s.style.left = (r.left + r.width/2) + "px"; s.style.top = (r.top + r.height/2) + "px";
+    s.style.position = "fixed";
+    document.body.appendChild(s);
+    const ang = Math.random()*Math.PI*2, dist = 34 + Math.random()*36;
+    s.animate([
+      { transform:"translate(0,0) scale(1)", opacity:1 },
+      { transform:`translate(${Math.cos(ang)*dist}px, ${Math.sin(ang)*dist - 12}px) scale(.2)`, opacity:0 }
+    ], { duration: 520 + Math.random()*200, easing:"ease-out" });
+    setTimeout(() => s.remove(), 800);
+  }
+}
+function countUp(el, from, to, dur) {
+  if (!el) return;
+  if (FAST || from === to) { el.textContent = fmtNum(to); return; }
+  const t0 = performance.now();
+  (function step(t) {
+    const p = Math.min(1, (t - t0) / (dur || 450));
+    el.textContent = fmtNum(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))));
+    if (p < 1) requestAnimationFrame(step);
+  })(t0);
+}
+function floatGain(cell, g) {
+  const f = document.createElement("div");
+  f.className = "floatgain"; f.textContent = "+" + g;
+  cell.appendChild(f);
+  setTimeout(() => f.remove(), 1050);
+}
 
 /* ===== データ ===== */
 const ORIGINS = [
@@ -245,47 +380,52 @@ const STAGE_SETS = {
 const FAME_LADDER = [100, 300, 1000, 3000, 10000, 30000, 100000];
 
 /* ===== 状態 ===== */
-let S = null;
+let S = null, shownFame = 0;
 function newState() {
   const st = {}; STATS.forEach(s => st[s.key] = 6 + Math.floor(Math.random()*13));
   return { stats: st, skills: [], fame: 0, blessing: 0, origin: null, cheat: null, partner: null,
-           chron: [], spinGain: {}, examPassed: false, revived: false, fameStep: -1, endKey: null };
+           chron: [], examPassed: false, revived: false, endKey: null };
 }
 const total = () => STATS.reduce((a,s)=>a+S.stats[s.key],0);
 const posRank = () => Math.max(1, Math.min(99999, Math.round(100000 - total()*170 - S.fame*0.5)));
 
 /* ===== 画面部品 ===== */
 function renderStatus() {
-  const chips = [
-    `順位 <b>${fmtNum(posRank())}位</b>`,
-    `名声 <b>${fmt(S.fame)}</b>`,
-    `合計 <b>${total()}</b>`
-  ];
-  if (S.blessing > 0) chips.push(`<span>女神の加護 ×${S.blessing}</span>`);
-  let html = chips.map((c,i)=> i===3 ? `<span class="chip gold">${c}</span>` : `<span class="chip">${c}</span>`).join("");
+  let html = `<span class="chip">順位 <b>${fmtNum(posRank())}位</b></span>`
+    + `<span class="chip">名声 <b id="fameNum">${fmtNum(shownFame)}</b></span>`
+    + `<span class="chip">合計 <b>${total()}</b></span>`;
+  if (S.blessing > 0) html += `<span class="chip gold">女神の加護 ×${S.blessing}</span>`;
+  if (S.partner) html += `<span class="chip partner"><img src="${S.partner.img}" alt="">${S.partner.name}</span>`;
   if (S.skills.length) html += S.skills.map(k=>`<span class="chip gold">${k}</span>`).join("");
   $("statusBar").innerHTML = html;
+  countUp($("fameNum"), shownFame, S.fame, 500); shownFame = S.fame;
 }
-function renderStatCells(gains) {
+function renderStatCells() {
   $("statReels").innerHTML = STATS.map(s => {
-    const v = S.stats[s.key], g = gains ? gains[s.key] : null;
+    const v = S.stats[s.key];
     return `<div class="cell" id="cell-${s.key}">
-      <div class="gain ${g>0?"plus":""}">${g===null ? "―" : "+"+g}</div>
+      <div class="gain">―</div>
       <div class="sname">${s.name}</div>
-      <div class="sval">${v}<span class="srank r${rankOf(v)}">${rankOf(v)}</span></div>
+      <div class="sval"><span class="vnum">${v}</span><span class="srank r${rankOf(v)}">${rankOf(v)}</span></div>
     </div>`;
   }).join("");
 }
-function setStage(name, countText, prog) {
+function setStage(name, countText, segTotal, segOn) {
   $("stageName").textContent = name;
   $("stageCount").textContent = countText || "";
-  $("pbarFill").style.width = (prog||0) + "%";
+  const sb = $("segBar");
+  if (!segTotal) { sb.innerHTML = ""; return; }
+  sb.innerHTML = Array.from({length: segTotal}, (_,i)=>`<span class="${i < segOn ? "on":""}"></span>`).join("");
 }
-function glog(text) { $("glog").textContent = "女神「" + text + "」"; }
-function showEventReels(symbols) {
+function glog(text) {
+  const g = $("glog");
+  g.style.animation = "none"; void g.offsetWidth; g.style.animation = "";
+  g.textContent = "女神「" + text + "」";
+}
+function showEventReels() {
   $("statReels").classList.add("hidden");
   const er = $("eventReels"); er.classList.remove("hidden");
-  er.innerHTML = symbols.map((s,i)=>`<div class="ecell" id="ecell-${i}"><div class="esym">${s.sym}</div><div class="ename">${s.name||""}</div></div>`).join("");
+  er.innerHTML = [0,1,2].map(i=>`<div class="ecell" id="ecell-${i}"><div class="esym">？</div><div class="ename"></div></div>`).join("");
 }
 function hideEventReels() { $("eventReels").classList.add("hidden"); $("statReels").classList.remove("hidden"); }
 function setMain(label, fn, disabled) {
@@ -296,45 +436,59 @@ function setSub(label, fn) {
   if (!label) { b.classList.add("hidden"); b.onclick = null; return; }
   b.textContent = label; b.classList.remove("hidden"); b.onclick = fn;
 }
+/* フェーズ遷移用：ボタンを無効化してから次へ進む（二重実行防止） */
+function go(fn) {
+  return () => { setMain("……", null, true); setSub(null); fn(); };
+}
 function showEvImg(src) { const i = $("evImg"); if (!src) { i.classList.add("hidden"); return; } i.src = src; i.classList.remove("hidden"); }
-function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
-const FAST = new URLSearchParams(location.search).has("fast");
-const T = ms => FAST ? Math.min(ms, 30) : ms;
 
-/* イベントリールを回す（3セル、順に止まる） */
+/* イベントリール：減速しながら回って順に止まる */
 async function spinEventReel(pool, finals) {
   const cells = [0,1,2].map(i => $("ecell-"+i));
+  cells.forEach(c => { c.classList.add("spinning"); c.classList.remove("stop"); });
   const stopped = [false,false,false];
-  const iv = setInterval(() => {
-    cells.forEach((c,i) => { if (!stopped[i]) { const p = pool[Math.floor(Math.random()*pool.length)]; c.querySelector(".esym").textContent = p.sym; c.querySelector(".ename").textContent = p.name||""; } });
-    sndTick();
-  }, 80);
+  const timers = [null, null, null];
+  cells.forEach((c,i) => {
+    let delay = 55;
+    const tick = () => {
+      if (stopped[i]) return;
+      const p = pool[Math.floor(Math.random()*pool.length)];
+      c.querySelector(".esym").textContent = p.sym;
+      c.querySelector(".ename").textContent = p.name || "";
+      sndTick();
+      delay = Math.min(delay * 1.22, 300);
+      timers[i] = setTimeout(tick, FAST ? 20 : delay);
+    };
+    tick();
+  });
   for (let i = 0; i < 3; i++) {
-    await wait(T(650 + i*450));
-    stopped[i] = true;
+    await wait(T(700 + i*520));
+    stopped[i] = true; clearTimeout(timers[i]);
+    cells[i].classList.remove("spinning"); cells[i].classList.add("stop");
     cells[i].querySelector(".esym").textContent = finals[i].sym;
     cells[i].querySelector(".ename").textContent = finals[i].name || "";
-    cells[i].classList.add("flash"); sndStop();
+    sndStop(); sparkle(cells[i]);
   }
-  clearInterval(iv);
   return finals;
 }
 
 /* ===== 進行 ===== */
 function startGame() {
-  S = newState();
+  if (S && !$("playPanel").classList.contains("hidden") && $("resultPanel").classList.contains("hidden")) return;
+  S = newState(); shownFame = 0;
   $("startPanel").classList.add("hidden");
   $("resultPanel").classList.add("hidden");
   $("playPanel").classList.remove("hidden");
   hideEventReels(); showEvImg(null); setSub(null);
-  renderStatCells(null); renderStatus();
+  $("ladder").classList.add("hidden");
+  renderStatCells(); renderStatus();
   phaseOrigin();
 }
 
 async function phaseOrigin() {
-  setStage("転生先スロット", "あなたは誰に生まれる？", 5);
+  setStage("転生先スロット", "あなたは誰に生まれる？", 0, 0);
   glog("まずは転生先を決めましょう。……いい人生になるといいですね");
-  showEventReels([{sym:"？",name:""},{sym:"？",name:""},{sym:"？",name:""}]);
+  showEventReels();
   setMain("運命を回す", async () => {
     setMain("回転中…", null, true);
     const o = wpick(ORIGINS); S.origin = o;
@@ -342,28 +496,31 @@ async function phaseOrigin() {
     for (const k in o.bonus) S.stats[k] += o.bonus[k];
     S.chron.push(`転生 ― 「${o.name}」に生まれた`);
     S.skills.push("転生者");
-    renderStatCells(null); renderStatus();
+    renderStatCells(); renderStatus();
+    await announce("転生！", o.name, 1300);
     glog(o.line);
     sndGood();
-    setMain("チート能力スロットへ", phaseCheat);
+    setMain("チート能力スロットへ", go(phaseCheat));
   });
 }
 
 async function phaseCheat() {
-  setStage("チート能力スロット", "女神からの贈り物", 12);
+  setStage("チート能力スロット", "女神からの贈り物", 0, 0);
   glog("特別に、チート能力をひとつ授けましょう");
-  showEventReels([{sym:"？",name:""},{sym:"？",name:""},{sym:"？",name:""}]);
+  showEventReels();
   setMain("贈り物を回す", async () => {
     setMain("回転中…", null, true);
     const c = wpick(CHEATS); S.cheat = c;
-    await spinEventReel(CHEATS.map(x=>({sym:"✦",name:x.name})), [{sym:"✦",name:c.name},{sym:"✦",name:c.name},{sym:"✦",name:c.name}]);
+    const pool = CHEATS.map(x=>({sym:"✦",name:x.name}));
+    await spinEventReel(pool, [{sym:"✦",name:c.name},{sym:"✦",name:c.name},{sym:"✦",name:c.name}]);
     for (const k in c.bonus) S.stats[k] += c.bonus[k];
     S.skills.push(c.name);
     S.chron.push(`チート能力 ― 「${c.name}」を授かった`);
-    renderStatCells(null); renderStatus();
+    renderStatCells(); renderStatus();
+    await announce("チート能力", c.name, 1300);
     glog(c.line);
     sndGood();
-    setMain("冒険を始める", () => phaseStage(0));
+    setMain("冒険を始める", go(() => phaseStage(0)));
   });
 }
 
@@ -374,45 +531,55 @@ async function phaseStage(idx) {
   hideEventReels(); showEvImg(null); setSub(null);
   $("ladder").classList.add("hidden");
   let spun = 0;
-  setStage(st.name, `スロット ${spun} / ${st.spins}回`, 15 + idx*18);
-  renderStatCells(null);
+  setStage(st.name, `スロット ${spun} / ${st.spins}回`, st.spins, 0);
+  renderStatCells();
+  await announce(st.name, idx === 0 ? "冒険の始まり" : "", 1100);
   glog(idx === 0 ? "まずは修行。スロットを回して力をつけましょう" : `${st.name}の時代。回して、伸ばして、名を上げましょう`);
   const nexts = [phaseExam, phaseMeet, phaseLegend, phaseMaou];
   async function spinHandler() {
     setMain("回転中…", null, true);
     await spinStats(idx);
     spun++;
-    setStage(st.name, `スロット ${spun} / ${st.spins}回`, 15 + idx*18 + (spun/st.spins)*16);
+    setStage(st.name, `スロット ${spun} / ${st.spins}回`, st.spins, spun);
     renderStatus();
     if (spun < st.spins) setMain("回す", spinHandler);
-    else { sndGood(); setMain(st.nextLabel, nexts[idx]); }
+    else { sndGood(); setMain(st.nextLabel, go(() => nexts[idx]())); }
   }
   setMain("回す", spinHandler);
 }
 
 /* 能力スロットを1回回す */
 async function spinStats(stageIdx) {
-  const gains = {}; STATS.forEach(s => gains[s.key] = 0);
   const cells = STATS.map(s => $("cell-"+s.key));
+  cells.forEach(c => { c.classList.add("spinning"); c.classList.remove("stop"); c.querySelector(".gain").classList.remove("plus"); });
   const iv = setInterval(() => {
     STATS.forEach((s,i) => { cells[i].querySelector(".gain").textContent = "+" + Math.floor(Math.random()*18); });
     sndTick();
-  }, 70);
+  }, 65);
   const boost = S.revived ? 1.5 : 1;
+  const rankUps = [];
   for (let i = 0; i < STATS.length; i++) {
-    await wait(T(500 + i*260));
+    await wait(T(520 + i*270));
     const s = STATS[i];
+    const oldV = S.stats[s.key], oldR = rankOf(oldV);
     let g = Math.floor(Math.random()*13) + (stageIdx >= 2 ? Math.floor(Math.random()*5) : 0);
     g = Math.round(g * boost);
-    gains[s.key] = g; S.stats[s.key] += g;
-    cells[i].querySelector(".gain").textContent = "+" + g;
-    cells[i].querySelector(".gain").classList.add("plus");
-    cells[i].classList.add("flash");
-    const v = S.stats[s.key];
-    cells[i].querySelector(".sval").innerHTML = `${v}<span class="srank r${rankOf(v)}">${rankOf(v)}</span>`;
-    sndStop();
+    S.stats[s.key] += g;
+    const cell = cells[i];
+    cell.classList.remove("spinning"); cell.classList.add("stop");
+    const gainEl = cell.querySelector(".gain");
+    gainEl.textContent = "+" + g; gainEl.classList.add("plus");
+    floatGain(cell, g);
+    countUp(cell.querySelector(".vnum"), oldV, S.stats[s.key], 420);
+    const newR = rankOf(S.stats[s.key]);
+    const badge = cell.querySelector(".srank");
+    badge.className = "srank r" + newR; badge.textContent = newR;
+    if (rankIdx(newR) > rankIdx(oldR)) { badge.classList.add("pop"); rankUps.push({ name: s.name, r: newR }); }
+    sndStop(); sparkle(cell);
   }
   clearInterval(iv);
+  const bigUps = rankUps.filter(u => u.r === "A" || u.r === "S");
+  if (bigUps.length) { sndRankUp(); await announce("ランクアップ！", bigUps.map(u=>`${u.name} ${u.r}`).join(" ／ "), 1200); }
   if (S.examPassed) {
     const add = Math.round(total() * (0.6 + Math.random()*0.9));
     S.fame += add;
@@ -422,27 +589,24 @@ async function spinStats(stageIdx) {
   }
   checkSkillMilestones();
   renderStatus();
-  return gains;
 }
 function checkSkillMilestones() {
   const t = total();
-  const cand = [
-    [150, "駆け出しの星"], [220, "ギルドの顔"], [300, "実力者"], [380, "英雄候補"], [460, "生ける伝説"]
-  ];
+  const cand = [[150,"駆け出しの星"],[220,"ギルドの顔"],[300,"実力者"],[380,"英雄候補"],[460,"生ける伝説"]];
   for (const [th, name] of cand) if (t >= th && !S.skills.includes(name)) { S.skills.push(name); S.chron.push(`称号 ― 「${name}」と呼ばれるようになった`); }
 }
 
-/* ギルド登録試験（イベントリール） */
+/* ギルド登録試験 */
 async function phaseExam() {
-  setStage("ギルド登録試験", "3つ揃えば一発合格", 36);
+  setStage("ギルド登録試験", "剣の紋章3つで一発合格", 0, 0);
   showEvImg(null);
+  await announce("ギルド登録試験", "運命の判定", 1100);
   glog("冒険者ギルドの登録試験です。剣の紋章を3つ揃えてみせましょう");
   const pool = [{sym:"⚔",name:"剣"},{sym:"★",name:"星"},{sym:"✚",name:"回復"},{sym:"◆",name:"宝石"},{sym:"7",name:"七"}];
-  showEventReels(pool.slice(0,3));
+  showEventReels();
   setMain("試験を受ける", async () => {
     setMain("回転中…", null, true);
-    const syms = ["⚔","⚔","⚔"];
-    const finals = [0,1,2].map(i => {
+    const finals = [0,1,2].map(() => {
       const r = Math.random();
       const sym = r < 0.42 ? "⚔" : pool[1+Math.floor(Math.random()*4)].sym;
       return pool.find(p=>p.sym===sym);
@@ -453,47 +617,53 @@ async function phaseExam() {
     if (swords === 3) {
       STATS.forEach(s => S.stats[s.key] += 5); S.fame += 300;
       S.chron.push("ギルド登録試験 ― 剣の紋章3つで一発合格");
-      glog("見事、剣の紋章3つ！一発合格です。全ステータス+5、名声+300人");
-      sndFanfare();
+      confetti(70); sndFanfare();
+      await announce("一発合格！", "全ステータス+5 ／ 名声+300人", 1500);
+      glog("見事、剣の紋章3つ！一発合格です");
     } else if (same) {
       STATS.forEach(s => S.stats[s.key] += 3); S.fame += 150;
       S.chron.push("ギルド登録試験 ― 紋章3つ揃いで合格");
-      glog("紋章3つ揃い、合格です。全ステータス+3、名声+150人");
       sndGood();
+      await announce("合格！", "全ステータス+3 ／ 名声+150人", 1300);
+      glog("紋章3つ揃い、合格です");
     } else {
       S.fame += 50;
       S.chron.push("ギルド登録試験 ― なんとか合格");
-      glog("……合格は合格です。名声+50人。ここから巻き返しましょう");
       sndGood();
+      await announce("合格", "名声+50人", 1100);
+      glog("……合格は合格です。ここから巻き返しましょう");
     }
     S.examPassed = true;
-    renderStatCells(null); renderStatus();
-    setMain(stageSet()[1].name + "へ", () => phaseStage(1));
+    renderStatCells(); renderStatus();
+    setMain(stageSet()[1].name + "へ", go(() => phaseStage(1)));
   });
 }
 
 /* 出会いイベント */
 async function phaseMeet() {
-  setStage("運命の出会い", "恋の相手はスロット次第", 52);
+  setStage("運命の出会い", "恋の相手はスロット次第", 0, 0);
+  await announce("運命の出会い", "", 1100);
   glog("冒険の途中で、運命の出会いが待っています");
   const pool = PARTNERS.map(p=>({sym:p.sym, name:p.name}));
-  showEventReels(pool.slice(0,3));
+  showEventReels();
   setMain("出会いを回す", async () => {
     setMain("回転中…", null, true);
     const p = wpick(PARTNERS); S.partner = p;
     await spinEventReel(pool, [{sym:p.sym,name:p.name},{sym:p.sym,name:p.name},{sym:p.sym,name:p.name}]);
     showEvImg(p.img);
     S.chron.push(`出会い ― ${p.name}と出会った`);
+    await announce("出会い", p.name, 1300);
     glog(p.line);
-    sndGood();
-    setMain("名声チャンスへ", phaseFame);
+    sndGood(); renderStatus();
+    setMain("名声チャンスへ", go(phaseFame));
   });
 }
 
-/* 名声チャンス（噂ラダー） */
+/* 名声チャンス */
 async function phaseFame() {
   hideEventReels(); showEvImg(null);
-  setStage("名声チャンス", "噂はどこまで広がる？", 60);
+  setStage("名声チャンス", "噂はどこまで広がる？", 0, 0);
+  await announce("名声チャンス", "欲張ると途切れる", 1100);
   const lad = $("ladder"); lad.classList.remove("hidden");
   lad.innerHTML = FAME_LADDER.map((v,i)=>`<span id="lad-${i}">${fmt(v)}</span>`).join("");
   let step = -1;
@@ -501,61 +671,77 @@ async function phaseFame() {
   const render = () => { FAME_LADDER.forEach((v,i)=> $("lad-"+i).classList.toggle("on", i <= step)); };
   setMain("噂を広げる", async function push() {
     setMain("広がり中…", null, true); setSub(null);
-    await wait(T(700));
+    sndDrum();
+    await wait(T(750));
     const prob = 0.88 - (step+1)*0.11;
     if (Math.random() < prob) {
-      step++; S.fame = Math.max(S.fame, FAME_LADDER[step]); S.fameStep = step;
-      render(); renderStatus(); sndGood();
+      step++; S.fame = Math.max(S.fame, FAME_LADDER[step]);
+      render(); renderStatus(); sndGood(); sparkle($("lad-"+step));
       glog(`噂が${fmt(FAME_LADDER[step])}まで広がった！`);
-      if (step >= FAME_LADDER.length-1) { S.chron.push(`名声チャンス ― 噂が${fmt(FAME_LADDER[step])}に広まった`); setMain(stageSet()[2].name + "へ", () => { lad.classList.add("hidden"); phaseStage(2); }); }
-      else { setMain("もっと広げる", push); setSub("ここで止める", () => { S.chron.push(`名声チャンス ― 噂は${fmt(FAME_LADDER[step])}まで`); lad.classList.add("hidden"); phaseStage(2); }); }
+      if (step >= FAME_LADDER.length-1) {
+        S.chron.push(`名声チャンス ― 噂が${fmt(FAME_LADDER[step])}に広まった`);
+        confetti(80);
+        await announce("大バズり！", `名声 ${fmt(FAME_LADDER[step])}`, 1500);
+        setMain(stageSet()[2].name + "へ", go(() => { lad.classList.add("hidden"); phaseStage(2); }));
+      } else { setMain("もっと広げる", push); setSub("ここで止める", go(() => { S.chron.push(`名声チャンス ― 噂は${fmt(FAME_LADDER[step])}まで`); lad.classList.add("hidden"); phaseStage(2); })); }
     } else {
       sndBad();
+      $("playPanel").classList.remove("shake"); void $("playPanel").offsetWidth; $("playPanel").classList.add("shake");
       glog(step >= 0 ? `噂は途切れた。でも${fmt(FAME_LADDER[step])}の名声は残ります` : "噂は広がらなかった……。実力で取り返しましょう");
       if (step >= 0) S.chron.push(`名声チャンス ― 噂は${fmt(FAME_LADDER[step])}まで`);
-      setMain(stageSet()[2].name + "へ", () => { lad.classList.add("hidden"); phaseStage(2); });
+      setMain(stageSet()[2].name + "へ", go(() => { lad.classList.add("hidden"); phaseStage(2); }));
     }
   });
 }
 
-/* 伝説の戦い（加護ゲット） */
+/* 伝説の戦い */
 async function phaseLegend() {
-  setStage("伝説の戦い", "3回回せば戦いは終わる", 76);
+  setStage("伝説の戦い", "3回回し切れば勝利", 3, 0);
   showEvImg("img/hero.png");
+  await announce("伝説の戦い", "古龍との一騎打ち", 1200);
   glog("古龍との戦いです。3回スロットを回し切れば、あなたの勝ち");
   const pool = [{sym:"⚔",name:"剣"},{sym:"★",name:"星"},{sym:"✚",name:"回復"},{sym:"☾",name:"月"},{sym:"♛",name:"王冠"}];
-  showEventReels(pool.slice(0,3));
+  showEventReels();
   let n = 0;
   setMain("戦う（0/3）", async function fight() {
     setMain("戦闘中…", null, true);
+    sndDrum();
     const finals = [0,1,2].map(()=> pool[Math.floor(Math.random()*pool.length)]);
     await spinEventReel(pool, finals);
     n++;
+    setStage("伝説の戦い", "3回回し切れば勝利", 3, n);
     if (n < 3) { glog(`古龍に一撃！ あと${3-n}回`); sndGood(); setMain(`戦う（${n}/3）`, fight); }
     else {
       S.blessing += 1; S.fame += 5000;
       if (!S.skills.includes("語り継がれる者")) S.skills.push("語り継がれる者");
       S.chron.push("伝説の戦い ― 古龍を退け、女神の加護を得た");
       showEvImg("img/goddess.png");
-      glog("古龍を退けた！女神の加護×1と、名声+5,000人を手に入れた。加護は魔王戦で倒れた時、復活のチャンスになる");
-      sndFanfare(); renderStatus();
-      setMain(stageSet()[3].name + "へ", () => phaseStage(3));
+      confetti(70); sndFanfare();
+      await announce("古龍討伐！", "女神の加護×1 ／ 名声+5,000人", 1600);
+      glog("加護は魔王戦で倒れた時、復活のチャンスになります");
+      renderStatus();
+      setMain(stageSet()[3].name + "へ", go(() => phaseStage(3)));
     }
   });
 }
 
 /* 魔王戦 */
 async function phaseMaou(revenge) {
-  setStage(revenge ? "魔王戦・リベンジ" : "魔王戦", "女魔王との決戦", 92);
+  setStage(revenge ? "魔王戦・リベンジ" : "魔王戦", "女魔王との決戦", 0, 0);
   showEvImg("img/maou.png");
   hideEventReels();
+  $("vignette").classList.add("go");
+  await announce(revenge ? "リベンジ戦" : "魔王戦", "女魔王との決戦", 1300);
   glog(revenge ? "加護の力で蘇ったあなたは、再び魔王城へ" : "ついに魔王城。相手は女魔王です。全てはこの一戦に");
   const pool = [{sym:"⚔",name:"剣"},{sym:"★",name:"星"},{sym:"✚",name:"回復"},{sym:"♆",name:"魔王"},{sym:"7",name:"七"}];
   setMain("魔王に挑む", async () => {
     setMain("決戦中…", null, true);
-    showEventReels(pool.slice(0,3));
+    sndDrum();
+    showEventReels();
     const finals = [0,1,2].map(()=> pool[Math.floor(Math.random()*pool.length)]);
     await spinEventReel(pool, finals);
+    $("vignette").classList.remove("go");
+    $("playPanel").classList.remove("shake"); void $("playPanel").offsetWidth; $("playPanel").classList.add("shake");
     const power = S.stats.pow + S.stats.mag + (revenge ? 40 : 0);
     const canWin = power >= 205;
     const canRescue = power >= 230 && (S.stats.cha >= 88 || S.stats.int >= 92);
@@ -568,28 +754,33 @@ async function phaseMaou(revenge) {
 
 /* 復活チャレンジ */
 async function phaseRevive() {
-  setStage("女神の加護", "復活リール、3回まで", 96);
+  setStage("女神の加護", "復活リール、3回まで", 3, 0);
   showEvImg("img/goddess.png");
   hideEventReels();
   S.blessing -= 1; renderStatus();
+  doFlash();
+  await announce("女神の加護", "復活のチャンス", 1300);
   glog("倒れたあなたに、女神の加護が光ります。同じ紋章を3つ揃えれば復活です");
   const pool = [{sym:"✚",name:"加護"},{sym:"★",name:"星"},{sym:"⚔",name:"剣"},{sym:"7",name:"七"}];
-  showEventReels(pool.slice(0,3));
+  showEventReels();
   let tries = 0;
   setMain("復活リールを回す（残り3回）", async function tryRevive() {
     setMain("回転中…", null, true);
     tries++;
+    setStage("女神の加護", "復活リール", 3, tries);
     const lucky = Math.random() < 0.38;
     const sym = pool[Math.floor(Math.random()*pool.length)];
-    const finals = lucky ? [sym, sym, sym] : [pool[0], pool[1], pool[2]];
+    const finals = lucky ? [sym, sym, sym] : [pool[0], pool[1], pool[3]];
     await spinEventReel(pool, finals);
     if (lucky) {
       S.revived = true; S.fame = Math.round(S.fame * 3) + 1000;
       if (!S.skills.includes("不死鳥")) S.skills.push("不死鳥");
       S.chron.push("女神の加護 ― 死の淵から復活した");
-      glog("復活！名声は3倍に膨れ上がり、力の伸びも1.5倍になりました");
-      sndFanfare(); renderStatus();
-      setMain("魔王城へ戻る", () => phaseMaou(true));
+      doFlash(); confetti(90); sndFanfare();
+      await announce("復活！", "名声3倍 ／ 力の伸び1.5倍", 1600);
+      glog("名声は3倍に膨れ上がり、力の伸びも1.5倍になりました");
+      renderStatus();
+      setMain("魔王城へ戻る", go(() => phaseMaou(true)));
     } else if (tries < 3) {
       glog(`揃わなかった……残り${3-tries}回`);
       sndBad();
@@ -624,7 +815,6 @@ function finish(endKey) {
   }
   if (endKey !== "rescue" && endKey !== "defeat" && score >= 900) rank = "SSS";
 
-  /* 恋愛結果 */
   const p = S.partner;
   let love = "恋の相手とは巡り会えなかった。";
   if (p) {
@@ -663,12 +853,12 @@ function finish(endKey) {
   $("resPos").textContent = fmtNum(posRank()) + "位";
   $("resFame").textContent = fmt(S.fame);
   $("resTotal").textContent = t;
-  $("resStats").innerHTML = STATS.map(s => `<tr><td>${s.name}</td><td>${S.stats[s.key]} <span class="srank r${rankOf(S.stats[s.key])}" style="display:inline-block;font-size:10px;font-weight:800;border-radius:4px;padding:0 5px;background:#3a2a63;color:#cdbff2;">${rankOf(S.stats[s.key])}</span></td></tr>`).join("");
+  $("resStats").innerHTML = STATS.map(s => `<tr><td>${s.name}</td><td>${S.stats[s.key]} <span class="srank r${rankOf(S.stats[s.key])}" style="display:inline-block;font-size:10px;font-weight:900;border-radius:4px;padding:0 5px;background:#3a2a63;color:#cdbff2;">${rankOf(S.stats[s.key])}</span></td></tr>`).join("");
   $("resSkills").innerHTML = "特殊能力：" + S.skills.map(k=>`「${k}」`).join(" ");
   $("resLove").textContent = love;
   $("resChron").innerHTML = S.chron.map(c=>`・${c}`).join("<br>");
   S.finalRank = rank; S.finalTitle = title; S.finalHead = head;
-  if (rank === "SSS" || endKey === "win") sndFanfare(); else if (endKey === "defeat") sndBad(); else sndGood();
+  if (endKey === "win" || endKey === "rescue") { sndFanfare(); confetti(90); } else if (endKey === "defeat") sndBad(); else sndGood();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
