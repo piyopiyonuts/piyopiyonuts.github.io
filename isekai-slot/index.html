@@ -165,6 +165,14 @@
     background:rgba(20,12,40,.85); color:#ffe9a8; font-size:13px; font-weight:800;
     padding:11px 18px; border-radius:999px; border:1.5px solid #e8b64c; box-shadow:0 6px 18px rgba(0,0,0,.45);
   }
+  #playPanel.rainbow-glow { animation:rainglow .45s linear infinite; }
+  @keyframes rainglow {
+    0% { box-shadow:0 0 0 3px rgba(255,0,76,.85), 0 0 36px rgba(255,0,76,.65); }
+    25% { box-shadow:0 0 0 3px rgba(255,138,0,.85), 0 0 36px rgba(255,138,0,.65); }
+    50% { box-shadow:0 0 0 3px rgba(0,200,83,.85), 0 0 36px rgba(0,200,83,.65); }
+    75% { box-shadow:0 0 0 3px rgba(0,176,255,.85), 0 0 36px rgba(0,176,255,.65); }
+    100% { box-shadow:0 0 0 3px rgba(255,0,76,.85), 0 0 36px rgba(255,0,76,.65); }
+  }
 
   /* 結果カード */
   .card { background:linear-gradient(180deg,#ffffff,#f7f1ff); border:2.5px solid #e8b64c; border-radius:18px; overflow:hidden; box-shadow:0 16px 40px rgba(0,0,0,.55); position:relative; color:#33255e; }
@@ -317,8 +325,8 @@ const sndTick = () => tone(1200 + Math.random()*300, 0, .03, "square", .022);
 const sndStop = () => { tone(280, 0, .09, "square", .08); tone(540, .02, .09, "square", .05); };
 const sndThud = () => tone(130, 0, .12, "sine", .1);
 const sndRed = () => { tone(392, 0, .1, "square", .08); tone(587, .06, .12, "square", .08); tone(784, .12, .18, "square", .08); tone(120, 0, .2, "sine", .15); };
-const sndGold = () => { [1047,1319,1568,2093].forEach((f,i)=>tone(f, i*.06, .18, "triangle", .09)); [523,659,784].forEach((f,i)=>tone(f, i*.06, .24, "triangle", .05)); };
-const sndRainbow = () => { [523,659,784,1047,1319,1568,2093].forEach((f,i)=>tone(f, i*.05, .22, "triangle", .09)); [262,330,392,523].forEach(f=>tone(f, .3, .5, "triangle", .05)); };
+const sndGold = () => { [1047,1319,1568,2093].forEach((f,i)=>tone(f, i*.06, .18, "triangle", .09)); [523,659,784].forEach((f,i)=>tone(f, i*.06, .24, "triangle", .05)); [2637,3136].forEach((f,i)=>tone(f, .26 + i*.07, .22, "sine", .06)); };
+const sndRainbow = () => { [523,659,784,1047,1319,1568,2093,2637].forEach((f,i)=>tone(f, i*.05, .24, "triangle", .09)); [262,330,392,523].forEach(f=>tone(f, .32, .6, "triangle", .05)); [392,494,587,784].forEach(f=>tone(f, .32, .6, "triangle", .04)); };
 const sndGood = () => [523,659,784,1047].forEach((f,i)=>tone(f, i*.09, .16, "triangle", .08));
 const sndBad = () => { tone(220, 0, .25, "sawtooth", .06); tone(160, .1, .3, "sawtooth", .06); };
 const sndFanfare = () => [523,523,523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f, i*.11, .22, "triangle", .09));
@@ -384,23 +392,28 @@ function tierFx(cell, tier) {
     fxFlash("rgba(255,40,60,.30)");
     sparkle(cell, "#ff5d6e"); sparkle(cell, "#ff2038");
   } else if (tier === "gold") {
-    fxFlash("rgba(255,200,60,.42)");
-    sparkle(cell, "#ffcf4d"); sparkle(cell, "#ffb03a");
-    confetti(14);
+    fxFlash("rgba(255,200,60,.5)");
+    setTimeout(() => fxFlash("rgba(255,220,120,.35)"), 130);
+    sparkle(cell, "#ffcf4d"); sparkle(cell, "#ffb03a"); sparkle(cell, "#fff3b0");
+    confetti(30, ["#ffd968","#ffb03a","#fff3b0","#ffffff"]);
+    $("playPanel").classList.remove("shake"); void $("playPanel").offsetWidth; $("playPanel").classList.add("shake");
   } else if (tier === "rainbow") {
-    fxFlash("rgba(255,255,255,.75)");
-    ["#ff5d7e","#ffd968","#7dffb0","#7ec8ff","#c99aff"].forEach(c => sparkle(cell, c));
-    confetti(34);
+    fxFlash("rgba(255,255,255,.8)");
+    ["#ff5d7e","#ffd968","#7dffb0","#7ec8ff","#c99aff"].forEach(c => { sparkle(cell, c); sparkle(cell, c); });
+    confetti(70);
+    const p = $("playPanel");
+    p.classList.add("rainbow-glow");
+    setTimeout(() => p.classList.remove("rainbow-glow"), 1300);
   }
 }
-function confetti(n) {
+function confetti(n, colors) {
   if (FAST) return;
-  const box = $("confetti"), colors = ["#ffd968","#ff5d7e","#7dffb0","#7ec8ff","#c99aff","#fff"];
+  const box = $("confetti"), cols = colors || ["#ffd968","#ff5d7e","#7dffb0","#7ec8ff","#c99aff","#fff"];
   for (let i = 0; i < (n || 60); i++) {
     const d = document.createElement("div");
     d.className = "confetto";
     d.style.left = Math.random()*100 + "vw";
-    d.style.background = colors[Math.floor(Math.random()*colors.length)];
+    d.style.background = cols[Math.floor(Math.random()*cols.length)];
     d.style.animationDuration = (1.6 + Math.random()*1.6) + "s";
     d.style.animationDelay = (Math.random()*0.5) + "s";
     box.appendChild(d);
@@ -668,7 +681,7 @@ async function phaseStage(idx) {
 /* 能力スロットを1回回す（1つずつ間を置いて止まる） */
 async function spinStats(stageIdx) {
   /* 異世界ラッシュ判定 */
-  if (!S.rush && Math.random() < 0.02) {
+  if (!S.rush && Math.random() < 0.20) {
     S.rush = true;
     $("playPanel").classList.add("rush");
     BGM.setMode("rush");
