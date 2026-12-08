@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>武器診断｜名前で分かる君の武器｜ぴよぴよゲームズ</title>
+<meta name="description" content="名前を入れるだけで、君に宿る武器を診断します。伝説の剣から定規や木の枝まで、全112種。同じ名前ならいつ診断しても同じ武器。家族や友達の名前も診断して比べよう。">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: linear-gradient(180deg, #141428 0%, #1d1d3a 60%, #26264a 100%);
+    color: #f2f2fa;
+    min-height: 100vh;
+    padding: 12px 12px 32px;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  .site-link { color: #9a9ac8; font-size: 13px; text-decoration: none; }
+  h1 {
+    text-align: center; font-size: 34px; letter-spacing: 2px; margin: 10px 0 2px;
+    color: #ffd75e; text-shadow: 0 2px 0 #8a6414, 0 4px 14px rgba(255,215,94,.35);
+  }
+  .sub { text-align: center; color: #c9c9e8; font-size: 14px; margin-bottom: 14px; }
+  .card {
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14);
+    border-radius: 14px; padding: 16px; margin-bottom: 14px;
+  }
+  label { display: block; font-size: 13px; color: #c9c9e8; margin-bottom: 6px; }
+  input[type="text"] {
+    width: 100%; font-size: 18px; padding: 12px; border-radius: 10px;
+    border: 2px solid #55558a; background: #101024; color: #fff; outline: none;
+  }
+  input[type="text"]:focus { border-color: #ffd75e; }
+  .err { color: #ff8a8a; font-size: 13px; min-height: 18px; margin-top: 6px; }
+  button {
+    font-family: inherit; cursor: pointer; border: none; border-radius: 10px;
+    font-weight: bold;
+  }
+  .btn-main {
+    width: 100%; margin-top: 10px; padding: 14px; font-size: 19px;
+    background: linear-gradient(180deg, #ffcf4d, #f0a51f); color: #3a2800;
+    box-shadow: 0 4px 0 #9c6a0c; letter-spacing: 1px;
+  }
+  .btn-main:active { transform: translateY(3px); box-shadow: 0 1px 0 #9c6a0c; }
+  .note { font-size: 12px; color: #9a9ac8; margin-top: 10px; line-height: 1.6; }
+  .mute-row { text-align: right; margin-bottom: 6px; }
+  .btn-mute {
+    background: rgba(255,255,255,.1); color: #e8e8ff; font-size: 13px; padding: 6px 12px;
+    border: 1px solid rgba(255,255,255,.2);
+  }
+  #diagnosing { text-align: center; padding: 26px 10px; display: none; }
+  #diagEmoji { font-size: 72px; line-height: 1.2; }
+  #diagText { color: #c9c9e8; margin-top: 8px; font-size: 15px; }
+  #result { display: none; text-align: center; }
+  #resEmoji { font-size: 84px; line-height: 1.15; }
+  #resWeapon { font-size: 27px; font-weight: bold; margin-top: 2px; }
+  .tier {
+    display: inline-block; font-size: 12px; font-weight: bold; padding: 3px 10px;
+    border-radius: 999px; margin-top: 8px; letter-spacing: 1px;
+  }
+  .tier3 { background: #ffd75e; color: #4a3400; }
+  .tier2 { background: #c07dff; color: #2c0050; }
+  .tier1 { background: #7db8ff; color: #00264d; }
+  .tier0 { background: #8a8a9e; color: #1c1c26; }
+  #resAtk { font-size: 20px; margin-top: 12px; color: #ffd75e; font-weight: bold; }
+  #resRank { font-size: 16px; margin-top: 6px; }
+  #resTitle { font-size: 15px; color: #c9c9e8; }
+  #resComment {
+    margin: 12px auto 4px; max-width: 420px; background: rgba(0,0,0,.25);
+    border-radius: 10px; padding: 10px 12px; font-size: 14px; line-height: 1.7;
+  }
+  .btn-row { display: flex; gap: 8px; margin-top: 14px; }
+  .btn-x {
+    flex: 1; padding: 12px 6px; font-size: 15px; background: #000; color: #fff;
+    border: 1px solid #444;
+  }
+  .btn-again {
+    flex: 1; padding: 12px 6px; font-size: 15px;
+    background: linear-gradient(180deg, #ffcf4d, #f0a51f); color: #3a2800;
+  }
+  h2 { font-size: 17px; margin-bottom: 8px; color: #ffd75e; }
+  #listEmpty { color: #9a9ac8; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,.1); text-align: left; }
+  th { color: #9a9ac8; font-size: 12px; }
+  .rank-badge { font-weight: bold; color: #ffd75e; }
+  .btn-clear {
+    margin-top: 10px; background: rgba(255,255,255,.08); color: #c9c9e8;
+    font-size: 12px; padding: 6px 12px; border: 1px solid rgba(255,255,255,.18);
+  }
+  .howto p, .howto li { font-size: 13.5px; line-height: 1.8; color: #dcdcf2; }
+  .howto ul { padding-left: 18px; }
+  .ad-container { text-align: center; margin: 6px 0 2px; min-height: 50px; }
+  footer { text-align: center; margin-top: 18px; }
+  footer a { color: #9a9ac8; font-size: 13px; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="site-link" href="../">← ぴよぴよゲームズ</a>
+  <h1>⚔️ 武器診断 ⚔️</h1>
+  <p class="sub">名前を入れるだけで、君に宿る武器が分かる。<br>伝説の剣から、定規や木の枝まで全112種。</p>
+
+  <div class="mute-row"><button class="btn-mute" id="muteBtn">🔊 音ON</button></div>
+
+  <div class="card" id="inputCard">
+    <label for="nameInput">診断したい名前</label>
+    <input type="text" id="nameInput" maxlength="20" placeholder="例：山田太郎" autocomplete="off">
+    <div class="err" id="errMsg"></div>
+    <button class="btn-main" id="diagBtn">武器を診断する</button>
+    <p class="note">※同じ名前なら、いつ診断しても同じ武器が出ます。自分の名前だけじゃなく、家族や友達、推しの名前も入れて比べてみよう。大半は雑魚武器、たまに伝説級が出ます。</p>
+    <div class="ad-container" id="adStart"></div>
+  </div>
+
+  <div class="card" id="diagnosing">
+    <div id="diagEmoji">❓</div>
+    <div id="diagText">武器を探しています…</div>
+  </div>
+
+  <div class="card" id="result">
+    <div id="resEmoji">🗡️</div>
+    <div id="resWeapon">エクスカリバー</div>
+    <div><span class="tier tier3" id="resTier">伝説級</span></div>
+    <div id="resAtk">攻撃力：0</div>
+    <div id="resRank">ランク：SSS</div>
+    <div id="resTitle">称号：世界を救う者</div>
+    <div id="resComment">コメント</div>
+    <div class="btn-row">
+      <button class="btn-x" id="shareBtn">𝕏 に投稿する</button>
+      <button class="btn-again" id="againBtn">別の名前を診断</button>
+    </div>
+    <div class="ad-container" id="adResult"></div>
+  </div>
+
+  <div class="card">
+    <h2>🗡️ わたしの武器リスト（攻撃力が高い順）</h2>
+    <p id="listEmpty">まだ診断していません。名前を入れて診断すると、ここに貯まっていきます（10件まで）。</p>
+    <table id="listTable" style="display:none">
+      <thead><tr><th>名前</th><th>武器</th><th>攻撃力</th><th>ランク</th></tr></thead>
+      <tbody id="listBody"></tbody>
+    </table>
+    <button class="btn-clear" id="clearBtn">リストを消す</button>
+  </div>
+
+  <div class="card howto">
+    <h2>遊び方・このゲームについて</h2>
+    <p>『武器診断』は、名前を入力すると、その名前に宿る武器を診断する無料のブラウザゲームです。登録やインストールは不要で、スマホでもPCでもそのまま遊べます。</p>
+    <ul>
+      <li>名前を入れて「武器を診断する」を押すだけ。</li>
+      <li>武器は全112種。エクスカリバーや村正などの伝説級から、鉄の剣などの定番、定規・木の枝・割り箸といった日用品まで。</li>
+      <li>結果は名前ごとに固定です。同じ名前なら何度やっても同じ武器・同じ攻撃力になります。</li>
+      <li>大半の名前は雑魚武器になりますが、まれに伝説級の大当たりが出ます。</li>
+      <li>診断した結果は「わたしの武器リスト」に最大10件まで貯まります。家族や友達の名前を入れて、誰が一番強い武器を持っているか比べてみよう。</li>
+      <li>結果はX（旧Twitter）にそのまま投稿できます。</li>
+    </ul>
+  </div>
+
+  <footer><a href="../">ぴよぴよゲームズ にもどる</a></footer>
+</div>
+
+<script>
+// ===== 武器データ（t: 3=伝説級, 2=レア, 1=普通, 0=雑魚） =====
+const WEAPONS = [
+// 伝説級
+{n:"エクスカリバー",e:"🗡️",t:3,c:"選ばれし王の剣。湖の貴婦人が認めた証。"},
+{n:"村正",e:"⚔️",t:3,c:"妖刀。切れ味と引き換えに持ち主が不幸になる。"},
+{n:"草薙の剣",e:"🗡️",t:3,c:"スサノオが大蛇から取り出したやつ。本物。"},
+{n:"トライデント",e:"🔱",t:3,c:"海の神の槍。魚市場でも無双できる。"},
+{n:"ミョルニル",e:"🔨",t:3,c:"雷神のハンマー。持てる時点で資格あり。"},
+{n:"如意棒",e:"🥢",t:3,c:"孫悟空の棒。伸び縮み自由自在。"},
+{n:"ロンギヌスの槍",e:"🗡️",t:3,c:"運命を貫いたとされる槍。背負う使命が重い。"},
+{n:"ガンバンテイン",e:"✨",t:3,c:"賢者の杖。振るだけで世界が静かになる。"},
+{n:"天羽羽斬",e:"🗡️",t:3,c:"大蛇退治の実績あり。十拳剣。"},
+{n:"聖剣アスカロン",e:"⚔️",t:3,c:"ドラゴン退治の聖剣。輝きが眩しい。"},
+{n:"魔剣レヴァンテイン",e:"🔥",t:3,c:"炎の魔剣。世界を焼くポテンシャルがある。"},
+{n:"グングニル",e:"🎯",t:3,c:"オーディンの槍。投げれば必ず当たる。"},
+// レア
+{n:"双剣",e:"⚔️",t:2,c:"二刀流。中二病が加速する。"},
+{n:"忍刀",e:"🥷",t:2,c:"忍者の刀。音もなく近づける。"},
+{n:"鎖鎌",e:"⛓️",t:2,c:"鎖の扱いが難しい。自分に当たる事故多発。"},
+{n:"戦斧",e:"🪓",t:2,c:"豪快の一言。筋力必須。"},
+{n:"モーニングスター",e:"⭐",t:2,c:"棘付き鉄球。見た目がもう凶悪。"},
+{n:"薙刀",e:"🏹",t:2,c:"長い間合いが強み。武将の憧れ。"},
+{n:"魔法の杖",e:"🪄",t:2,c:"詠唱が長いのが玉に瑕。"},
+{n:"精霊の弓",e:"🏹",t:2,c:"矢が勝手に狙ってくれる（気がする）。"},
+{n:"ミスリルソード",e:"🗡️",t:2,c:"軽くて硬い。金属の優等生。"},
+{n:"ダマスカスナイフ",e:"🔪",t:2,c:"波紋模様が美しい実力派。"},
+{n:"竜殺しの槍",e:"🐉",t:2,c:"ドラゴン専用設計。対竜ボーナス特大。"},
+{n:"フレイル",e:"🌾",t:2,c:"振り回す鉄球。コントロールは運次第。"},
+{n:"トマホーク",e:"🪓",t:2,c:"投げても使える万能斧。"},
+{n:"大型ブーメラン",e:"🪃",t:2,c:"帰ってくる安心感。キャッチ失敗注意。"},
+{n:"三節棍",e:"🥢",t:2,c:"三つに分かれる棍。扱いは上級者向け。"},
+{n:"鉄扇",e:"🪭",t:2,c:"扇子の顔した鈍器。粋で危険。"},
+{n:"妖刀",e:"🌸",t:2,c:"美しいが呪われている系の刀。"},
+{n:"氷の剣",e:"❄️",t:2,c:"斬ると凍る。夏場は涼しくて便利。"},
+{n:"炎の剣",e:"🔥",t:2,c:"斬ると燃える。冬場は暖かくて便利。"},
+{n:"雷の槍",e:"⚡",t:2,c:"斬ると痺れる。感電注意。"},
+// 普通
+{n:"鉄の剣",e:"🗡️",t:1,c:"冒険者の標準装備。まずはこれ。"},
+{n:"鋼の斧",e:"🪓",t:1,c:"薪割りも戦闘もいける。"},
+{n:"木の弓",e:"🏹",t:1,c:"狩人の基本装備。"},
+{n:"鉄の槍",e:"🗡️",t:1,c:"リーチで勝負。"},
+{n:"騎士の盾",e:"🛡️",t:1,c:"守りの要。攻撃はおまけ。"},
+{n:"ハンマー",e:"🔨",t:1,c:"大工仕事もできる。"},
+{n:"メイス",e:"⚔️",t:1,c:"鎧の上から叩く用。"},
+{n:"レイピア",e:"🤺",t:1,c:"突き特化。優雅に戦う。"},
+{n:"カタナ",e:"🗡️",t:1,c:"切れ味は本物。手入れ必須。"},
+{n:"バトルアックス",e:"🪓",t:1,c:"戦場仕様の斧。"},
+{n:"クロスボウ",e:"🎯",t:1,c:"力がなくても引ける。"},
+{n:"短剣",e:"🔪",t:1,c:"隠し持つ用。素早さが命。"},
+{n:"棍棒",e:"🏏",t:1,c:"原始的だが確実。"},
+{n:"鉄のこん棒",e:"⚒️",t:1,c:"鬼が持ってそうなやつ。"},
+{n:"投げナイフ",e:"🎯",t:1,c:"当たれば強い。拾うのが面倒。"},
+{n:"ムチ",e:"🐍",t:1,c:"しなる一撃。音が怖い。"},
+{n:"鎖",e:"⛓️",t:1,c:"絡めて奪うテクニカル系。"},
+{n:"杖",e:"🦯",t:1,c:"魔法は出ないが殴れる。"},
+{n:"棍",e:"🥢",t:1,c:"長い棒。基本にして奥深い。"},
+{n:"トンファー",e:"🛡️",t:1,c:"攻防一体の警備系。"},
+{n:"ヌンチャク",e:"🥋",t:1,c:"練習で自分を殴る率が高い。"},
+{n:"サーベル",e:"⚔️",t:1,c:"騎兵の剣。振り回しやすい。"},
+{n:"長刀",e:"🗡️",t:1,c:"長い分だけ強い。"},
+{n:"戦鎚",e:"🔨",t:1,c:"甲冑キラー。"},
+{n:"鉄パイプ",e:"🔧",t:1,c:"工事現場の王。"},
+{n:"金属バット",e:"⚾",t:1,c:"野球場から持ち出した。"},
+{n:"警棒",e:"🚔",t:1,c:"取り締まる側の装備。"},
+{n:"出刃包丁",e:"🔪",t:1,c:"魚も敵も捌く。"},
+{n:"弓矢",e:"🏹",t:1,c:"遠距離の基本。"},
+{n:"やり",e:"🗡️",t:1,c:"漢字で書くと槍。安定感がある。"},
+// 雑魚
+{n:"定規",e:"📏",t:0,c:"30cmの正義。角で叩くと地味に痛い。"},
+{n:"木の枝",e:"🌿",t:0,c:"その辺に落ちてた。冒険の始まり感だけはある。"},
+{n:"割り箸",e:"🥢",t:0,c:"コンビニでもらった。未使用なので衛生的。"},
+{n:"スリッパ",e:"🩴",t:0,c:"母親の最終兵器。回避不能。"},
+{n:"消しゴム",e:"✏️",t:0,c:"字は消せるが敵は消せない。"},
+{n:"鉛筆",e:"✏️",t:0,c:"芯が折れたら終わり。"},
+{n:"シャーペン",e:"🖊️",t:0,c:"0.5mmの脅威。"},
+{n:"傘",e:"☂️",t:0,c:"雨の日だけ強い。"},
+{n:"折りたたみ傘",e:"🌂",t:0,c:"コンパクトだが短い。"},
+{n:"ほうき",e:"🧹",t:0,c:"魔女は空を飛ぶのに使うらしい。"},
+{n:"ちりとり",e:"🗑️",t:0,c:"ほうきとセットで真価を発揮。"},
+{n:"モップ",e:"🧹",t:0,c:"濡れていると重くて強い（気がする）。"},
+{n:"デッキブラシ",e:"🪥",t:0,c:"ゴシゴシするしかない。"},
+{n:"丸めた新聞紙",e:"🗞️",t:0,c:"ハエには最強クラス。"},
+{n:"うちわ",e:"🎐",t:0,c:"あおぐと涼しい。それだけ。"},
+{n:"扇子",e:"🪭",t:0,c:"夏の貴族の嗜み。"},
+{n:"しゃもじ",e:"🍚",t:0,c:"ご飯をよそう以外に用途なし。"},
+{n:"フライパン",e:"🍳",t:0,c:"目玉焼きは上手に焼ける。"},
+{n:"バナナ",e:"🍌",t:0,c:"滑るのは床に置いた時だけ。"},
+{n:"きゅうり",e:"🥒",t:0,c:"カッパには効くかもしれない。"},
+{n:"にんじん",e:"🥕",t:0,c:"ウサギが寄ってくる。"},
+{n:"固くなったバゲット",e:"🥖",t:0,c:"これはもう棍棒では？という疑惑がある。"},
+{n:"ハンガー",e:"👕",t:0,c:"針金タイプは伸ばして使える。"},
+{n:"洗濯バサミ",e:"🧷",t:0,c:"挟む痛みは地味に効く。"},
+{n:"片方の靴下",e:"🧦",t:0,c:"もう片方はどこへ行ったのか。"},
+{n:"ティッシュ",e:"🤧",t:0,c:"優しさで包むしかない。"},
+{n:"トイレットペーパーの芯",e:"🧻",t:0,c:"芯しかない。本体は使い切った。"},
+{n:"空のペットボトル",e:"🍾",t:0,c:"カラカラ音がする。"},
+{n:"空き缶",e:"🥫",t:0,c:"踏むと潰れるのは缶の方。"},
+{n:"リモコン",e:"📺",t:0,c:"チャンネル争いの元凶。叩き返して守れ。"},
+{n:"充電1%のスマホ",e:"📱",t:0,c:"武器より先に電池が死ぬ。"},
+{n:"教科書",e:"📕",t:0,c:"角が凶器。知識は力。"},
+{n:"広辞苑",e:"📖",t:0,c:"辞書は鈍器という古の格言がある。"},
+{n:"ランドセル",e:"🎒",t:0,c:"小学生の鎧。背負えば防御力アップ。"},
+{n:"物干し竿",e:"🎋",t:0,c:"長さだけは一級品。"},
+{n:"ゴム手袋",e:"🧤",t:0,c:"衛生面は完璧。"},
+{n:"スポンジ",e:"🧽",t:0,c:"衝撃を吸収してしまう。逆効果。"},
+{n:"歯ブラシ",e:"🪥",t:0,c:"磨くことしかできない。"},
+{n:"綿棒",e:"👂",t:0,c:"小さすぎて見失う。"},
+{n:"爪切り",e:"💅",t:0,c:"爪以外切れない。"},
+{n:"耳かき",e:"👂",t:0,c:"かゆい所に手が届く。それだけ。"},
+{n:"虫取り網",e:"🦋",t:0,c:"蝶々には強い。"},
+{n:"麦わら帽子",e:"👒",t:0,c:"被ると主人公感が出る。戦闘力は出ない。"},
+{n:"紙飛行機",e:"✈️",t:0,c:"風に流されて終わる。"},
+{n:"シャボン玉",e:"🫧",t:0,c:"儚い。美しいけど儚い。"},
+{n:"風船",e:"🎈",t:0,c:"割れた音で相手がビビる（一瞬）。"},
+{n:"水鉄砲",e:"🔫",t:0,c:"夏限定の覇者。"},
+{n:"ゴムボール",e:"⚽",t:0,c:"投げれば当たる。痛くはない。"},
+{n:"スプーン",e:"🥄",t:0,c:"カレーはすくえる。"},
+{n:"高級なお箸",e:"🥢",t:0,c:"割り箸よりは格上。"}
+];
+const BY_TIER = [0,1,2,3].map(t => WEAPONS.filter(w => w.t === t));
+const TIER_NAMES = ["雑魚級","通常級","レア級","伝説級"];
+const ATK_RANGES = [[1,79],[80,799],[800,7999],[8000,99999]];
+const RANKS = [
+  {min:8000, rank:"SSS", title:"世界を救う者"},
+  {min:3000, rank:"SS", title:"伝説の担い手"},
+  {min:800, rank:"S", title:"英雄の資格あり"},
+  {min:400, rank:"A", title:"一流の使い手"},
+  {min:150, rank:"B", title:"駆け出しの冒険者"},
+  {min:80, rank:"C", title:"村の自警団レベル"},
+  {min:30, rank:"D", title:"戦力としては微妙"},
+  {min:10, rank:"E", title:"武器がかわいそう"},
+  {min:0, rank:"F", title:"もはや日用品"}
+];
+function rankOf(atk){ for (const r of RANKS) if (atk >= r.min) return r; return RANKS[RANKS.length-1]; }
+
+// 名前 → 決定的ハッシュ（FNV-1a）→ 乱数列（mulberry32）
+function hashName(s){
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++){
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+function mulberry32(seed){
+  let a = seed >>> 0;
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function diagnose(name){
+  const rnd = mulberry32(hashName(name));
+  const roll = rnd() * 1000;
+  let tier = 0;
+  if (roll < 8) tier = 3;        // 伝説級 0.8%
+  else if (roll < 60) tier = 2;  // レア 5.2%
+  else if (roll < 300) tier = 1; // 普通 24%
+  // 残り70%は雑魚
+  const pool = BY_TIER[tier];
+  const weapon = pool[Math.floor(rnd() * pool.length)];
+  const [lo, hi] = ATK_RANGES[tier];
+  const atk = lo + Math.floor(rnd() * (hi - lo + 1));
+  const r = rankOf(atk);
+  return { name, weapon: weapon.n, emoji: weapon.e, tier, comment: weapon.c, atk, rank: r.rank, title: r.title };
+}
+
+// ===== 音（Web Audio合成） =====
+let audioCtx = null, muted = false;
+function ac(){
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq, dur, type, vol, when){
+  if (muted) return;
+  try {
+    const ctx = ac(), o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "square"; o.frequency.value = freq;
+    const t = ctx.currentTime + (when || 0);
+    g.gain.setValueAtTime(vol || 0.05, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + dur);
+  } catch(e) {}
+}
+function sndTick(){ tone(1200 + Math.random()*600, 0.03, "square", 0.02); }
+function sndReveal(tier){
+  if (tier >= 3){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,0.22,"square",0.05,i*0.09)); }
+  else if (tier === 2){ [523,659,784,1047].forEach((f,i)=>tone(f,0.18,"square",0.045,i*0.08)); }
+  else if (tier === 1){ tone(660,0.12,"square",0.04); tone(880,0.16,"square",0.04,0.1); }
+  else { tone(300,0.15,"sine",0.06); tone(180,0.25,"sine",0.06,0.12); }
+}
+
+// ===== UI =====
+const $ = id => document.getElementById(id);
+const LIST_KEY = "bukiShindanList";
+let current = null;
+
+function loadList(){ try { return JSON.parse(localStorage.getItem(LIST_KEY)) || []; } catch(e){ return []; } }
+function saveList(l){ try { localStorage.setItem(LIST_KEY, JSON.stringify(l)); } catch(e){} }
+function renderList(){
+  const list = loadList();
+  const sorted = [...list].sort((a,b)=>b.atk-a.atk);
+  $("listEmpty").style.display = sorted.length ? "none" : "block";
+  $("listTable").style.display = sorted.length ? "table" : "none";
+  $("listBody").innerHTML = sorted.map(x =>
+    `<tr><td>${escapeHtml(x.name)}</td><td>${x.emoji} ${escapeHtml(x.weapon)}</td><td>${x.atk.toLocaleString()}</td><td class="rank-badge">${x.rank}</td></tr>`
+  ).join("");
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function addToList(res){
+  let list = loadList();
+  list = list.filter(x => x.name !== res.name);
+  list.push(res);
+  while (list.length > 10) list.shift();
+  saveList(list); renderList();
+}
+
+function runDiagnosis(){
+  const name = $("nameInput").value.trim();
+  if (!name){ $("errMsg").textContent = "名前を入れてください。"; return; }
+  $("errMsg").textContent = "";
+  const res = diagnose(name);
+  current = res;
+  $("inputCard").style.display = "none";
+  $("result").style.display = "none";
+  const dg = $("diagnosing"); dg.style.display = "block";
+  const emojis = WEAPONS.map(w => w.e);
+  let i = 0;
+  const iv = setInterval(() => {
+    $("diagEmoji").textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    if (i % 2 === 0) sndTick();
+    i++;
+  }, 80);
+  setTimeout(() => {
+    clearInterval(iv);
+    dg.style.display = "none";
+    showResult(res);
+  }, 1300);
+}
+
+function showResult(res){
+  $("resEmoji").textContent = res.emoji;
+  $("resWeapon").textContent = res.weapon;
+  const tierEl = $("resTier");
+  tierEl.textContent = TIER_NAMES[res.tier];
+  tierEl.className = "tier tier" + res.tier;
+  $("resRank").textContent = "ランク：" + res.rank;
+  $("resTitle").textContent = "称号：" + res.title;
+  $("resComment").textContent = res.comment;
+  $("result").style.display = "block";
+  sndReveal(res.tier);
+  // 攻撃力カウントアップ
+  const el = $("resAtk");
+  const start = performance.now(), dur = 700;
+  (function step(now){
+    const p = Math.min(1, (now - start) / dur);
+    el.textContent = "攻撃力：" + Math.floor(res.atk * p).toLocaleString();
+    if (p < 1) requestAnimationFrame(step);
+  })(start);
+  addToList(res);
+}
+
+$("diagBtn").addEventListener("click", runDiagnosis);
+$("nameInput").addEventListener("keydown", e => { if (e.key === "Enter") runDiagnosis(); });
+$("againBtn").addEventListener("click", () => {
+  $("result").style.display = "none";
+  $("inputCard").style.display = "block";
+  $("nameInput").value = "";
+  $("nameInput").focus();
+});
+$("shareBtn").addEventListener("click", () => {
+  if (!current) return;
+  const url = "https://piyopiyonuts.github.io/buki-shindan/";
+  const text = `『武器診断』で「${current.name}」の武器は${current.emoji}${current.weapon}だったｗｗｗ\nランク：${current.rank}（攻撃力${current.atk.toLocaleString()}）\n称号：${current.title}\n君の名前の武器は？ #武器診断 ${url}`;
+  window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(text), "_blank");
+});
+$("clearBtn").addEventListener("click", () => { saveList([]); renderList(); });
+$("muteBtn").addEventListener("click", () => {
+  muted = !muted;
+  $("muteBtn").textContent = muted ? "🔇 音OFF" : "🔊 音ON";
+});
+renderList();
+</script>
+
+<script>
+// 広告（忍者AdMax・統合サイト用）。差し替え可能なようコンテナ内に配置。
+(function(){
+  var s = document.createElement("script");
+  s.src = "https://adm.shinobi.jp/s/8e7d132704efe4e6fa4a4d2a890ae20d";
+  document.getElementById("adStart").appendChild(s);
+  var s2 = document.createElement("script");
+  s2.src = "https://adm.shinobi.jp/s/8e7d132704efe4e6fa4a4d2a890ae20d";
+  document.getElementById("adResult").appendChild(s2);
+})();
+</script>
+</body>
+</html>
