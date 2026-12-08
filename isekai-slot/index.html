@@ -30,7 +30,7 @@
 
   .panel {
     background:linear-gradient(180deg,#ffffff,#f7f1ff);
-    border:2px solid #e2d2ff; border-radius:20px; padding:16px 14px; margin-top:14px;
+    border:2px solid #e2d2ff; border-radius:20px; padding:13px 12px; margin-top:14px;
     box-shadow:0 14px 34px rgba(0,0,0,.5);
     color:#33255e; position:relative;
   }
@@ -71,24 +71,23 @@
   .segbar span.on { background:linear-gradient(90deg,#f43f8e,#ffb03a); box-shadow:0 0 9px rgba(244,63,142,.55); border-color:#ffb03a; }
 
   .goddess { display:flex; gap:10px; align-items:center; background:#fdf2f8; border:1.5px solid #f9c6dd; border-radius:14px; padding:8px 12px 8px 8px; margin-top:8px; }
-  .goddess img { width:54px; height:54px; object-fit:cover; object-position:top center; border-radius:10px; }
+  .goddess img { width:46px; height:46px; object-fit:cover; object-position:top center; border-radius:10px; }
   .goddess .glog { font-size:13.5px; line-height:1.65; color:#5b2144; animation:fadeSlide .35s ease; font-weight:600; }
   @keyframes fadeSlide { from { opacity:0; transform:translateY(4px);} to { opacity:1; transform:none;} }
 
-  /* キャラステージ（背景＋透過キャラ） */
+  /* キャラステージ（背景＋透過キャラ、上半身メイン） */
   .char-stage {
-    height:300px; border-radius:14px; margin:10px 0 2px; overflow:hidden; position:relative;
+    height:225px; border-radius:14px; margin:8px 0 2px; overflow:hidden; position:relative;
     background:url("img/bg.png") center 22% / cover; box-shadow:inset 0 -30px 40px rgba(10,5,30,.35), 0 6px 18px rgba(0,0,0,.3);
-    display:flex; align-items:flex-end; justify-content:center;
   }
-  .char-stage img { height:106%; object-fit:contain; filter:drop-shadow(0 8px 14px rgba(0,0,0,.45)); animation:imgin .55s ease; }
+  .char-stage img { width:100%; height:100%; object-fit:cover; object-position:top center; filter:drop-shadow(0 8px 14px rgba(0,0,0,.45)); animation:imgin .55s ease; }
   @keyframes imgin { from { opacity:0; transform:translateY(10px) scale(.97);} to { opacity:1; transform:none;} }
 
   /* 能力リール（白カード） */
-  .reels { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:12px 0; }
+  .reels { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:9px 0; }
   .cell {
     background:linear-gradient(180deg,#ffffff,#f3ecff); border:2.5px solid #d9c8ff; border-radius:14px;
-    padding:9px 2px 8px; text-align:center; position:relative;
+    padding:7px 2px 6px; text-align:center; position:relative;
     box-shadow:0 3px 8px rgba(90,60,180,.15), inset 0 -3px 0 rgba(124,58,237,.08);
   }
   .cell .gain { font-size:26px; font-weight:900; color:#7c3aed; line-height:1.1; min-height:30px; }
@@ -125,10 +124,10 @@
   .spark { position:fixed; width:7px; height:7px; border-radius:50%; background:#ffb03a; pointer-events:none; z-index:65; box-shadow:0 0 8px #ffb03a; }
 
   /* イベントリール（白カード） */
-  .ereels { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0; }
+  .ereels { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:9px 0; }
   .ecell {
     background:linear-gradient(180deg,#ffffff,#f3ecff); border:2.5px solid #d9c8ff; border-radius:16px;
-    padding:16px 4px; text-align:center; min-height:104px; display:flex; flex-direction:column; justify-content:center; position:relative;
+    padding:12px 4px; text-align:center; min-height:92px; display:flex; flex-direction:column; justify-content:center; position:relative;
     box-shadow:0 3px 10px rgba(90,60,180,.15);
   }
   .ecell .esym { font-size:38px; line-height:1.15; color:#7c3aed; font-weight:900; }
@@ -170,8 +169,8 @@
   /* 結果カード */
   .card { background:linear-gradient(180deg,#ffffff,#f7f1ff); border:2.5px solid #e8b64c; border-radius:18px; overflow:hidden; box-shadow:0 16px 40px rgba(0,0,0,.55); position:relative; color:#33255e; }
   .card::after { content:""; position:absolute; inset:0; background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%); transform:translateX(-130%); animation:shine 5s ease-in-out infinite; pointer-events:none; }
-  .card-visual { height:340px; background:url("img/bg.png") center 22% / cover; display:flex; align-items:flex-end; justify-content:center; box-shadow:inset 0 -30px 40px rgba(10,5,30,.3); }
-  .card-visual img { height:106%; object-fit:contain; filter:drop-shadow(0 8px 16px rgba(0,0,0,.45)); }
+  .card-visual { height:250px; background:url("img/bg.png") center 22% / cover; box-shadow:inset 0 -30px 40px rgba(10,5,30,.3); }
+  .card-visual img { width:100%; height:100%; object-fit:cover; object-position:top center; filter:drop-shadow(0 8px 16px rgba(0,0,0,.45)); }
   .card .body { padding:16px 14px; }
   .rank-badge { display:inline-block; font-size:14px; font-weight:900; padding:4px 14px; border-radius:99px; background:#6a4fc0; color:#fff; }
   .rank-badge.big { background:linear-gradient(90deg,#e0266e,#f0a832); box-shadow:0 0 16px rgba(240,168,50,.75); animation:rankpop .7s ease .2s both; }
