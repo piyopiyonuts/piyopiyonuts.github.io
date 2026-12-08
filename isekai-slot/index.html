@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>異世界転生スロット | ぴよぴよゲームズ</title>
+<meta name="description" content="リールを回して転生先・チート能力・恋の相手を決め、どこまで駆け上がれるか決まるスロットゲーム。勇者になれる確率は約1%。">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { background:#14101f; }
+  body {
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+    color:#f3eede; min-height:100vh;
+    background:radial-gradient(1200px 600px at 50% -10%, #3a2a63 0%, #1c1533 55%, #14101f 100%);
+  }
+  .wrap { max-width:520px; margin:0 auto; padding:14px 14px 30px; }
+  .back { color:#b7a8e8; text-decoration:none; font-size:14px; }
+  h1 {
+    text-align:center; font-size:32px; letter-spacing:.04em; margin:8px 0 2px;
+    background:linear-gradient(180deg,#fff3c4,#ffd94d 45%,#c9930a);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 2px 6px rgba(255,190,40,.35));
+  }
+  .tagline { text-align:center; color:#cfc4f2; font-size:13.5px; line-height:1.55; margin-bottom:10px; }
+  .kv { width:100%; border-radius:14px; border:2px solid #6d5aa8; display:block; box-shadow:0 8px 30px rgba(0,0,0,.5); }
+  .sound-row { display:flex; justify-content:flex-end; margin:10px 0 4px; }
+  .sound-btn { background:#2a2145; color:#f3eede; border:1px solid #57498a; border-radius:999px; padding:7px 16px; font-size:13px; cursor:pointer; }
+  .panel { background:rgba(38,29,66,.92); border:1px solid #57498a; border-radius:16px; padding:16px 14px; margin-top:12px; }
+  .big-btn {
+    display:block; width:100%; border:none; cursor:pointer; border-radius:999px;
+    padding:16px 10px; font-size:20px; font-weight:800; letter-spacing:.06em; color:#3a2703;
+    background:linear-gradient(180deg,#ffe27a,#ffb62e); box-shadow:0 5px 0 #a86e00, 0 10px 22px rgba(0,0,0,.45);
+  }
+  .big-btn:active { transform:translateY(3px); box-shadow:0 2px 0 #a86e00; }
+  .big-btn:disabled { opacity:.55; }
+  .sub-btn {
+    display:block; width:100%; border-radius:999px; padding:13px 10px; font-size:16px; font-weight:700;
+    background:#2a2145; color:#f3eede; border:1px solid #57498a; cursor:pointer;
+  }
+  .count-line { text-align:center; color:#a894e8; font-size:13px; margin-top:10px; }
+  .odds { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:12px; }
+  .odds span { background:#1d1735; border:1px solid #463a75; border-radius:999px; padding:4px 10px; font-size:12px; color:#cfc4f2; }
+  .odds b { color:#ffd94d; }
+  /* スロット */
+  .slot-frame {
+    background:linear-gradient(180deg,#4a3510,#2a1e05); border:3px solid #d9a92e; border-radius:18px;
+    padding:14px 10px 12px; box-shadow:inset 0 0 24px rgba(0,0,0,.6), 0 8px 24px rgba(0,0,0,.5);
+  }
+  .reels { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .reel-box { background:#0f0b1d; border:2px solid #6d5aa8; border-radius:12px; padding:8px 4px 10px; text-align:center; min-height:118px; display:flex; flex-direction:column; justify-content:flex-start; }
+  .reel-label { font-size:11px; color:#a894e8; letter-spacing:.08em; margin-bottom:6px; }
+  .reel-value { font-size:17px; font-weight:800; line-height:1.3; color:#fff; word-break:keep-all; }
+  .reel-value.rare { color:#ffd94d; text-shadow:0 0 12px rgba(255,200,40,.8); }
+  .reel-value.spinning { color:#8f81c9; filter:blur(.6px); }
+  .reel-sub { font-size:11px; color:#cfc4f2; margin-top:4px; line-height:1.4; }
+  .reel-box.stopped { border-color:#d9a92e; }
+  .reel-box.jackpot { border-color:#ffd94d; box-shadow:0 0 18px rgba(255,200,40,.75); }
+  /* ステータス */
+  .stat-row { display:flex; align-items:center; gap:8px; margin:9px 0; opacity:.25; }
+  .stat-row.on { opacity:1; }
+  .stat-name { width:44px; font-size:14px; font-weight:700; }
+  .stat-bar { flex:1; height:14px; background:#171130; border-radius:99px; overflow:hidden; border:1px solid #463a75; }
+  .stat-fill { height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,#7a5af8,#ffd94d); transition:width .7s ease; }
+  .stat-num { width:36px; text-align:right; font-weight:800; font-size:16px; }
+  .stat-rank { width:30px; text-align:center; font-weight:900; font-size:16px; color:#ffd94d; }
+  /* 駆け上がり */
+  .ladder { display:flex; flex-direction:column-reverse; gap:6px; }
+  .stage {
+    display:flex; justify-content:space-between; align-items:center;
+    background:#1d1735; border:1px solid #463a75; border-radius:10px; padding:9px 12px;
+    font-size:15px; color:#8f81c9; transition:all .3s;
+  }
+  .stage .pct { font-size:12px; }
+  .stage.trying { border-color:#ffd94d; color:#fff; box-shadow:0 0 14px rgba(255,200,40,.5); }
+  .stage.passed { background:linear-gradient(90deg,#3d2c05,#574208); border-color:#d9a92e; color:#ffe9a8; }
+  .stage.failed { border-color:#a33; color:#e8a0a0; background:#2c1420; }
+  .event-log { margin-top:12px; min-height:52px; font-size:14px; line-height:1.6; color:#efe8ff; text-align:center; }
+  /* 結果カード */
+  .result-card { border:2px solid #d9a92e; border-radius:18px; overflow:hidden; background:linear-gradient(180deg,#2b2150,#1a1332); box-shadow:0 10px 34px rgba(0,0,0,.55); }
+  .result-head { text-align:center; padding:14px 10px 4px; }
+  .result-count { color:#a894e8; font-size:13px; }
+  .result-title { font-size:23px; font-weight:900; color:#ffd94d; margin-top:2px; text-shadow:0 0 14px rgba(255,200,40,.45); }
+  .result-img { width:100%; max-height:340px; object-fit:cover; object-position:top; display:block; margin-top:10px; }
+  .result-body { padding:12px 16px 16px; }
+  .kv-row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #463a75; font-size:14.5px; }
+  .kv-row .k { color:#a894e8; } .kv-row .v { font-weight:700; text-align:right; }
+  .ending { margin-top:12px; font-size:14.5px; line-height:1.75; background:#171130; border-radius:10px; padding:12px; }
+  .rank-big { text-align:center; margin-top:12px; font-size:17px; }
+  .rank-big b { font-size:30px; color:#ffd94d; text-shadow:0 0 16px rgba(255,200,40,.6); }
+  .pos-line { text-align:center; color:#cfc4f2; font-size:14px; margin-top:2px; }
+  .share-btn {
+    display:block; text-align:center; text-decoration:none; margin-top:14px;
+    background:#000; color:#fff; border:1px solid #444; border-radius:999px; padding:14px; font-size:16px; font-weight:700;
+  }
+  .hidden { display:none !important; }
+  .ad-slot { margin:16px auto 4px; text-align:center; min-height:50px; }
+  .howto { font-size:13.5px; line-height:1.8; color:#cfc4f2; }
+  .howto h2 { font-size:16px; color:#f3eede; margin-bottom:6px; }
+  .credit { text-align:center; color:#6f619e; font-size:11.5px; margin-top:18px; line-height:1.7; }
+  .flash { animation:flashA .5s ease 3; }
+  @keyframes flashA { 0%,100%{ filter:brightness(1);} 50%{ filter:brightness(1.7);} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← ぴよぴよゲームズ</a>
+  <h1>異世界転生スロット</h1>
+  <p class="tagline">リールを回して転生先・チート能力・恋の相手を決め、<br>どこまで駆け上がれるかで人生が決まる。</p>
+  <img class="kv" src="img/kv.png" alt="異世界転生スロット メインビジュアル">
+  <div class="sound-row"><button class="sound-btn" id="soundBtn" type="button">音 ON</button></div>
+
+  <!-- スタート -->
+  <section id="startPanel" class="panel">
+    <button class="big-btn" id="startBtn" type="button">転生する</button>
+    <p class="count-line" id="countLine"></p>
+    <div class="odds">
+      <span>勇者到達 <b>約1%</b></span>
+      <span>魔王討伐 <b>約0.4%</b></span>
+      <span>女魔王の救済 <b>約0.1%</b></span>
+      <span>スライム転生 <b>10%</b></span>
+    </div>
+    <div class="ad-slot"><script src="https://adm.shinobi.jp/s/8e7d132704efe4e6fa4a4d2a890ae20d"></script></div>
+  </section>
+
+  <!-- スロット -->
+  <section id="slotPanel" class="panel hidden">
+    <div class="slot-frame">
+      <div class="reels">
+        <div class="reel-box" id="reelBox0"><div class="reel-label">転生先</div><div class="reel-value" id="reel0">？</div><div class="reel-sub" id="reelSub0"></div></div>
+        <div class="reel-box" id="reelBox1"><div class="reel-label">チート能力</div><div class="reel-value" id="reel1">？</div><div class="reel-sub" id="reelSub1"></div></div>
+        <div class="reel-box" id="reelBox2"><div class="reel-label">恋の相手</div><div class="reel-value" id="reel2">？</div><div class="reel-sub" id="reelSub2"></div></div>
+      </div>
+    </div>
+    <p class="event-log" id="slotLog">女神「さあ、君の人生を回してあげる」</p>
+  </section>
+
+  <!-- ステータス -->
+  <section id="statPanel" class="panel hidden">
+    <div id="statRows"></div>
+  </section>
+
+  <!-- 駆け上がり -->
+  <section id="climbPanel" class="panel hidden">
+    <div class="ladder" id="ladder"></div>
+    <p class="event-log" id="climbLog"></p>
+  </section>
+
+  <!-- 結果 -->
+  <section id="resultPanel" class="hidden" style="margin-top:12px;">
+    <div class="result-card">
+      <div class="result-head">
+        <div class="result-count" id="resCount"></div>
+        <div class="result-title" id="resTitle"></div>
+      </div>
+      <img class="result-img" id="resImg" src="img/hero.png" alt="転生結果">
+      <div class="result-body">
+        <div class="kv-row"><span class="k">転生先</span><span class="v" id="resOrigin"></span></div>
+        <div class="kv-row"><span class="k">チート能力</span><span class="v" id="resCheat"></span></div>
+        <div class="kv-row"><span class="k">恋の相手</span><span class="v" id="resPartner"></span></div>
+        <div class="kv-row"><span class="k">到達点</span><span class="v" id="resStage"></span></div>
+        <div class="kv-row"><span class="k">恋愛の結末</span><span class="v" id="resLove"></span></div>
+        <div class="ending" id="resEnding"></div>
+        <div class="rank-big">到達ランク <b id="resRank"></b></div>
+        <p class="pos-line" id="resPos"></p>
+        <a class="share-btn" id="shareBtn" href="#" target="_blank" rel="noopener">𝕏 に投稿する</a>
+        <div style="height:10px"></div>
+        <button class="big-btn" id="againBtn" type="button">もう一度転生する</button>
+        <div class="ad-slot"><script src="https://adm.shinobi.jp/s/8e7d132704efe4e6fa4a4d2a890ae20d"></script></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel howto">
+    <h2>遊び方</h2>
+    <p>「転生する」を押すとスロットが回り、転生先・チート能力・恋の相手が決まります。次に5つのステータスが決まり、その数値で「どこまで駆け上がれるか」「魔王を倒せるか」「誰と結婚できるか」が全部決まります。女魔王を倒す力があり、魅力か知力が高いと、討伐ではなく「救済」の特別な結末に分岐します。何度も転生して、伝説とハーレムを目指してください。</p>
+    <div class="ad-slot"><script src="https://adm.shinobi.jp/s/8e7d132704efe4e6fa4a4d2a890ae20d"></script></div>
+  </section>
+
+  <p class="credit">ぴよぴよゲームズ<br>イラスト：ChatGPT生成画像を使用</p>
+</div>
+<script>
+"use strict";
+const FAST = location.search.includes("fast");
+const wait = ms => new Promise(r => setTimeout(r, FAST ? Math.min(ms, 30) : ms));
+const $ = id => document.getElementById(id);
+const GAME_URL = "https://piyopiyonuts.github.io/isekai-slot/";
+
+/* ===== データ ===== */
+const ORIGINS = [
+  { n:"王族",       w:30,  rare:3, sub:"王の子として誕生",       mod:{ cha:25, int:10 } },
+  { n:"魔族",       w:40,  rare:3, sub:"魔界の生まれ",           mod:{ mag:25, str:10 } },
+  { n:"貴族",       w:80,  rare:2, sub:"名家の子として誕生",     mod:{ cha:15, int:10 } },
+  { n:"冒険者の子", w:150, rare:1, sub:"元冒険者の家庭に誕生",   mod:{ str:15, luk:5 } },
+  { n:"商人の子",   w:150, rare:1, sub:"商店の家に誕生",         mod:{ int:15, cha:5 } },
+  { n:"孤児",       w:150, rare:1, sub:"教会で育った",           mod:{ str:5, luk:15 } },
+  { n:"村人",       w:300, rare:0, sub:"平凡な村に誕生",         mod:{ luk:5 } },
+  { n:"スライム",   w:100, rare:0, sub:"森でぷるぷる誕生",       mod:{}, slime:true },
+];
+const CHEATS = [
+  { n:"聖剣の加護",   w:40,  rare:3, sub:"聖剣に選ばれた",       mod:{ str:35 }, power:10 },
+  { n:"無限魔力",     w:40,  rare:3, sub:"魔力が底なし",         mod:{ mag:35 }, power:10 },
+  { n:"不死身",       w:30,  rare:3, sub:"死んでも生き返る",     mod:{}, power:6, immortal:true },
+  { n:"経験値100倍",  w:60,  rare:2, sub:"成長が異常に速い",     mod:{ str:10, mag:10, int:10 }, power:15 },
+  { n:"影の支配者",   w:50,  rare:2, sub:"裏で世界を操る",       mod:{ int:20, cha:10 }, power:8 },
+  { n:"鑑定眼",       w:100, rare:1, sub:"何でも見抜ける",       mod:{ int:25 }, power:4 },
+  { n:"超回復",       w:100, rare:1, sub:"傷がすぐ治る",         mod:{ str:10, mag:10 }, power:5 },
+  { n:"自動翻訳のみ", w:200, rare:0, sub:"言葉だけは通じる",     mod:{ int:5 }, power:0 },
+  { n:"なし",         w:380, rare:0, sub:"素の力で生きる",       mod:{}, power:0 },
+];
+const PARTNERS = [
+  { n:"幼なじみ",   w:220, rare:0, img:"img/childhood.png", need:"いつも一緒だった幼なじみ" },
+  { n:"受付嬢",     w:180, rare:1, img:"img/receptionist.png", need:"ギルドの人気受付嬢" },
+  { n:"魔法使い",   w:150, rare:1, img:"img/mage.png", need:"天才魔法使いの少女" },
+  { n:"エルフ",     w:120, rare:2, img:"img/elf.png", need:"森の弓使い" },
+  { n:"姫騎士",     w:80,  rare:2, img:"img/hime.png", need:"王国の姫騎士" },
+  { n:"女魔王",     w:30,  rare:3, img:"img/maou.png", need:"倒すべきはずの相手" },
+  { n:"なし",       w:200, rare:0, img:"", need:"恋とは無縁の人生" },
+  { n:"全員",       w:20,  rare:3, img:"", need:"まさかのハーレム候補" },
+];
+const STAT_DEFS = [
+  { key:"str", name:"筋力" }, { key:"mag", name:"魔力" }, { key:"int", name:"知力" },
+  { key:"cha", name:"魅力" }, { key:"luk", name:"運" },
+];
+const STAGES = [
+  { n:"村人",         req:-99 },
+  { n:"見習い冒険者", req:10 },
+  { n:"C級冒険者",    req:25 },
+  { n:"B級冒険者",    req:40 },
+  { n:"A級冒険者",    req:55 },
+  { n:"S級冒険者",    req:70 },
+  { n:"勇者",         req:85 },
+];
+const SLIME_STAGES = [
+  { n:"スライム",       req:-99 },
+  { n:"大スライム",     req:15 },
+  { n:"メタルスライム", req:35 },
+  { n:"スライムキング", req:55 },
+];
+function pickWeighted(list) {
+  const total = list.reduce((s, x) => s + x.w, 0);
+  let r = Math.random() * total;
+  for (const x of list) { r -= x.w; if (r < 0) return x; }
+  return list[list.length - 1];
+}
+function statRank(v) { return v >= 90 ? "S" : v >= 75 ? "A" : v >= 60 ? "B" : v >= 45 ? "C" : v >= 30 ? "D" : v >= 15 ? "E" : "F"; }
+
+/* ===== 音 ===== */
+let audioCtx = null, muted = false;
+function ac() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); return audioCtx; }
+function tone(freq, dur, type, vol, delay, slideTo) {
+  if (muted) return;
+  try {
+    const c = ac(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime + (delay || 0);
+    o.type = type || "square"; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.06, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
+  } catch (e) {}
+}
+const sTick = () => tone(1200 + Math.random() * 500, 0.03, "square", 0.02);
+const sStop = rare => { tone(220, 0.12, "square", 0.07); tone(440, 0.14, "square", 0.06, 0.05); if (rare) [660, 880, 1320].forEach((f, i) => tone(f, 0.16, "triangle", 0.07, 0.1 + i * 0.07)); };
+const sStat = () => tone(700 + Math.random() * 200, 0.07, "triangle", 0.05);
+const sStep = i => tone(300 + i * 70, 0.12, "triangle", 0.06);
+const sFail = () => tone(320, 0.4, "sawtooth", 0.05, 0, 110);
+const sFanfare = big => { const seq = big ? [523, 659, 784, 1047, 784, 1047, 1319] : [523, 659, 784, 1047]; seq.forEach((f, i) => tone(f, 0.22, "triangle", 0.08, i * 0.11)); };
+$("soundBtn").addEventListener("click", () => { muted = !muted; $("soundBtn").textContent = muted ? "音 OFF" : "音 ON"; if (!muted) sStat(); });
+
+/* ===== 進行 ===== */
+let run = null;
+function updateCountLine() {
+  const c = Number(localStorage.getItem("isekaiSlotCount") || 0);
+  $("countLine").textContent = c > 0 ? `これまでの転生回数：${c}回` : "";
+}
+updateCountLine();
+
+$("startBtn").addEventListener("click", () => startRun());
+$("againBtn").addEventListener("click", () => { window.scrollTo({ top: 0, behavior: "smooth" }); startRun(); });
+
+async function startRun() {
+  const count = Number(localStorage.getItem("isekaiSlotCount") || 0) + 1;
+  localStorage.setItem("isekaiSlotCount", String(count));
+  run = { count, origin: pickWeighted(ORIGINS), cheat: pickWeighted(CHEATS), partner: pickWeighted(PARTNERS), stats: {}, stageIdx: 0, ending: "", love: "", title: "" };
+  $("startPanel").classList.add("hidden");
+  $("resultPanel").classList.add("hidden");
+  $("statPanel").classList.add("hidden");
+  $("climbPanel").classList.add("hidden");
+  $("slotPanel").classList.remove("hidden");
+  $("slotPanel").scrollIntoView({ behavior: "smooth", block: "center" });
+  await spinReels();
+  await revealStats();
+  await climb();
+  finish();
+}
+
+async function spinReels() {
+  const items = [
+    { list: ORIGINS, val: run.origin, el: $("reel0"), sub: $("reelSub0"), box: $("reelBox0") },
+    { list: CHEATS, val: run.cheat, el: $("reel1"), sub: $("reelSub1"), box: $("reelBox1") },
+    { list: PARTNERS, val: run.partner, el: $("reel2"), sub: $("reelSub2"), box: $("reelBox2") },
+  ];
+  for (const it of items) {
+    it.box.classList.remove("stopped", "jackpot"); it.sub.textContent = "";
+    it.el.className = "reel-value spinning";
+    const spin = setInterval(() => { it.el.textContent = it.list[Math.floor(Math.random() * it.list.length)].n; sTick(); }, FAST ? 20 : 70);
+    await wait(1100);
+    clearInterval(spin);
+    it.el.textContent = it.val.n;
+    it.el.className = "reel-value" + (it.val.rare >= 2 ? " rare" : "");
+    it.sub.textContent = it.val.sub || it.val.need || "";
+    it.box.classList.add("stopped");
+    if (it.val.rare >= 3) it.box.classList.add("jackpot", "flash");
+    sStop(it.val.rare >= 2);
+    await wait(450);
+  }
+  $("slotLog").textContent = `女神「${run.origin.n}に${run.cheat.n === "なし" ? "チートなし" : "「" + run.cheat.n + "」"}で転生ね。……あら、恋の相手は${run.partner.n === "なし" ? "いないみたい" : run.partner.n}かも？」`;
+  await wait(1200);
+}
+
+function rollStats() {
+  const base = {};
+  for (const d of STAT_DEFS) {
+    let v = Math.round((Math.random() * 40 + Math.random() * 40 + Math.random() * 20) / 1.35);
+    base[d.key] = Math.max(1, Math.min(97, v));
+  }
+  const mods = Object.assign({}, run.origin.mod, {});
+  for (const k in run.cheat.mod) mods[k] = (mods[k] || 0) + run.cheat.mod[k];
+  for (const k in mods) base[k] = Math.max(1, Math.min(100, base[k] + mods[k]));
+  if (run.origin.slime) { for (const k of ["str", "mag", "int", "cha"]) base[k] = Math.max(1, Math.round(base[k] * 0.45)); base.luk = Math.min(100, base.luk + 20); }
+  return base;
+}
+
+async function revealStats() {
+  run.stats = rollStats();
+  run.power = Math.round(run.stats.str * 0.4 + run.stats.mag * 0.4 + run.stats.int * 0.2) + (run.cheat.power || 0);
+  const panel = $("statPanel");
+  $("statRows").innerHTML = STAT_DEFS.map(d =>
+    `<div class="stat-row" id="row-${d.key}"><div class="stat-name">${d.name}</div><div class="stat-bar"><div class="stat-fill" id="fill-${d.key}"></div></div><div class="stat-num" id="num-${d.key}">0</div><div class="stat-rank" id="rank-${d.key}"></div></div>`).join("") +
+    `<p class="event-log">総合戦闘力：<b style="color:#ffd94d">${run.power}</b>（ステータスとチート能力から算出）</p>`;
+  panel.classList.remove("hidden");
+  panel.scrollIntoView({ behavior: "smooth", block: "center" });
+  for (const d of STAT_DEFS) {
+    const v = run.stats[d.key];
+    $("row-" + d.key).classList.add("on");
+    requestAnimationFrame(() => { $("fill-" + d.key).style.width = v + "%"; });
+    const t0 = performance.now();
+    await new Promise(res => { const iv = setInterval(() => { const p = Math.min(1, (performance.now() - t0) / (FAST ? 30 : 650)); $("num-" + d.key).textContent = Math.round(v * p); if (p >= 1) { clearInterval(iv); res(); } }, 30); });
+    $("rank-" + d.key).textContent = statRank(v);
+    sStat();
+    await wait(120);
+  }
+  await wait(700);
+}
+
+const FAIL_LINES = [
+  s => `${s}への挑戦で力尽きた`,
+  s => `${s}の壁は厚かった`,
+  s => `${s}昇格の直前で大怪我をした`,
+  s => `${s}を前に、実力不足を痛感した`,
+];
+async function climb() {
+  const ladder = run.origin.slime ? SLIME_STAGES : STAGES;
+  run.ladder = ladder;
+  const el = $("ladder");
+  el.innerHTML = ladder.map((s, i) =>
+    `<div class="stage" id="stage-${i}"><span>${s.n}</span><span class="pct">${i === 0 ? "スタート" : ""}</span></div>`).join("");
+  $("climbPanel").classList.remove("hidden");
+  $("climbPanel").scrollIntoView({ behavior: "smooth", block: "center" });
+  run.stageIdx = 0;
+  $("stage-0").classList.add("passed");
+  $("climbLog").textContent = run.origin.slime ? "スライムとして生まれた。ここから成り上がれるか？" : `${run.origin.n}として人生が始まった。`;
+  await wait(900);
+  for (let i = 1; i < ladder.length; i++) {
+    const st = ladder[i], box = $("stage-" + i);
+    const chance = Math.max(4, Math.min(96, run.power - st.req + 32 + run.stats.luk * 0.25));
+    box.querySelector(".pct").textContent = `到達確率 ${Math.round(chance)}%`;
+    box.classList.add("trying");
+    $("climbLog").textContent = `${st.n}に挑戦中……`;
+    await wait(950);
+    if (Math.random() * 100 < chance) {
+      box.classList.remove("trying"); box.classList.add("passed");
+      run.stageIdx = i; sStep(i);
+      $("climbLog").textContent = `${st.n}に到達！`;
+      await wait(650);
+    } else {
+      box.classList.remove("trying"); box.classList.add("failed");
+      sFail();
+      $("climbLog").textContent = FAIL_LINES[Math.floor(Math.random() * FAIL_LINES.length)](st.n);
+      await wait(1000);
+      break;
+    }
+  }
+}
+
+function resolveEnding() {
+  const s = run.stats, stageName = run.ladder[run.stageIdx].n;
+  let endKey = "normal", ending = "";
+  if (run.origin.slime) {
+    endKey = run.stageIdx >= 3 ? "slimeking" : run.stageIdx >= 2 ? "metal" : "slime";
+    ending = {
+      slimeking: "気づけばスライムの王になっていた。人間の勇者が挨拶に来るほどの大物である。",
+      metal: "メタルスライムとして逃げ足の速さで有名になった。誰も君を捕まえられない。",
+      slime: "森でぷるぷるしながら一生を終えた。平和だった。",
+    }[endKey];
+    run.stageScore = [10, 30, 55, 80][run.stageIdx];
+  } else if (stageName === "勇者") {
+    const canWin = run.power >= 92 || (run.power >= 84 && Math.random() < 0.5);
+    if (canWin && (s.cha >= 75 || s.int >= 80)) { endKey = "rescue"; ending = "魔王城での決戦。あと一撃で倒せるその時、女魔王の涙を見た。君は剣を収め、手を差し伸べた。世界は戦いでなく、対話で救われた。"; }
+    else if (canWin) { endKey = "defeat"; ending = "激戦の末、女魔王を討ち果たした。世界に平和が戻り、君の名は伝説として語り継がれる。"; }
+    else if (run.cheat.immortal) { endKey = "hero_alive"; ending = "魔王には敗れたが、不死身の力で生き延びた。傷を癒やし、再起を誓う勇者として生き続ける。"; }
+    else { endKey = "hero_fall"; ending = "魔王の前に敗れた。しかし君が稼いだ時間で、人類は反撃の準備を整えた。勇者の名は人々の心に残り続ける。"; }
+    run.stageScore = { rescue: 100, defeat: 95, hero_alive: 85, hero_fall: 82 }[endKey];
+  } else {
+    run.stageScore = [15, 25, 40, 55, 70, 85][run.stageIdx] || 15;
+    ending = {
+      "S級冒険者": "S級冒険者として数々の伝説的な依頼をこなし、ギルドの顔として生きた。",
+      "A級冒険者": "A級冒険者として一流の人生だった。王都でも名の知れた実力者である。",
+      "B級冒険者": "B級冒険者として堅実に稼ぎ、安定した冒険者人生を送った。",
+      "C級冒険者": "C級冒険者として地道に依頼をこなし、穏やかに暮らした。",
+      "見習い冒険者": "見習いのまま歳を重ね、ギルドの裏方として第二の人生を歩んだ。",
+      "村人": "冒険には出なかったが、村で穏やかで幸せな一生を送った。",
+    }[stageName] || "";
+  }
+  run.endKey = endKey;
+  run.endingText = ending;
+}
+
+function resolveLove() {
+  const p = run.partner, s = run.stats, stageName = run.ladder[run.stageIdx].n;
+  const stageIdx = run.stageIdx;
+  const meets = {
+    "幼なじみ": () => true,
+    "受付嬢": () => stageIdx >= 3 || run.origin.slime,
+    "魔法使い": () => s.mag >= 70 || stageIdx >= 5,
+    "エルフ": () => s.cha >= 70 || stageIdx >= 5,
+    "姫騎士": () => stageIdx >= 5,
+    "女魔王": () => run.endKey === "rescue",
+  };
+  if (p.n === "なし") { run.love = "生涯独身"; run.loveBonus = 0; return; }
+  if (p.n === "全員") {
+    const names = ["幼なじみ", "受付嬢", "魔法使い", "エルフ", "姫騎士"];
+    const okCount = names.filter(n => meets[n]()).length;
+    if (okCount >= 5 && (s.cha >= 80)) { run.love = "ハーレム婚（全員と結婚）"; run.loveBonus = 60; }
+    else if (okCount >= 1) { run.love = "1人と結婚（ハーレムならず）"; run.loveBonus = 25; }
+    else { run.love = "全員にフラれた"; run.loveBonus = -10; }
+    return;
+  }
+  if (run.origin.slime) {
+    run.love = p.n === "幼なじみ" ? "見守られていた" : "片思いで終わった";
+    run.loveBonus = 0; return;
+  }
+  if (meets[p.n] && meets[p.n]()) { run.love = `${p.n}と結婚`; run.loveBonus = 30; }
+  else if (p.n === "女魔王" && run.endKey === "defeat") { run.love = "倒してしまった"; run.loveBonus = 0; }
+  else { run.love = `${p.n}とは結ばれなかった`; run.loveBonus = 0; }
+}
+
+function makeTitle() {
+  const e = run.endKey, p = run.partner.n;
+  if (e === "rescue") return p === "女魔王" ? "女魔王を救った救世主" : "世界を救った対話の勇者";
+  if (e === "defeat") return "女魔王を討ちし伝説の勇者";
+  if (e === "hero_fall") return "散り際まで勇者だった男";
+  if (e === "hero_alive") return "死なない勇者";
+  if (e === "slimeking") return "スライムの王";
+  if (e === "metal") return "逃げ足最速の伝説";
+  if (e === "slime") return "ただのスライム";
+  if (run.love.includes("ハーレム")) return "異世界ハーレムの王";
+  if (run.cheat.n === "影の支配者") return "裏で世界を操る者";
+  if (run.cheat.n === "経験値100倍") return "異常な速度で成り上がった男";
+  const st = run.ladder[run.stageIdx].n;
+  if (st === "S級冒険者") return "ギルドの顔";
+  if (st === "A級冒険者") return "一流の冒険者";
+  if (run.love.includes("結婚")) return `${run.partner.n}と結ばれた${st}`;
+  return `平凡に生きた${st}`;
+}
+
+function finish() {
+  resolveEnding();
+  resolveLove();
+  run.title = makeTitle();
+  const statSum = STAT_DEFS.reduce((a, d) => a + run.stats[d.key], 0);
+  const score = statSum + run.stageScore * 3 + (run.loveBonus || 0);
+  const pct = 1 / (1 + Math.exp(-(score - 430) / 85));
+  run.position = Math.max(1, Math.round(100000 * (1 - pct)));
+  const rank = run.endKey === "rescue" ? "SSS" : run.endKey === "defeat" ? "SS"
+    : score >= 640 ? "S" : score >= 560 ? "A" : score >= 480 ? "B" : score >= 400 ? "C" : score >= 320 ? "D" : score >= 240 ? "E" : "F";
+  run.rank = rank;
+  sFanfare(rank === "SSS" || rank === "SS" || rank === "S");
+  $("resCount").textContent = `${run.count}回目の転生`;
+  $("resTitle").textContent = run.title;
+  $("resOrigin").textContent = run.origin.n;
+  $("resCheat").textContent = run.cheat.n;
+  $("resPartner").textContent = run.partner.n;
+  $("resStage").textContent = run.ladder[run.stageIdx].n + (run.endKey === "rescue" ? "（魔王救済）" : run.endKey === "defeat" ? "（魔王討伐）" : "");
+  $("resLove").textContent = run.love;
+  $("resEnding").textContent = run.endingText;
+  $("resRank").textContent = rank;
+  $("resPos").textContent = `転生者100,000人中 ${run.position.toLocaleString()}位`;
+  const img = $("resImg");
+  img.onerror = () => { img.onerror = null; img.src = "img/hero.png"; };
+  img.src = run.partner.img && run.love.includes("結婚") ? run.partner.img : (run.endKey === "rescue" && run.partner.img ? run.partner.img : "img/hero.png");
+  const text = `『異世界転生スロット』で${run.count}回目の転生ｗｗｗ\n到達点：${run.ladder[run.stageIdx].n}（ランク${rank}）\n称号：${run.title}\n転生者100,000人中 ${run.position.toLocaleString()}位\n君は何に転生する？ #異世界転生スロット\n${GAME_URL}`;
+  $("shareBtn").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text);
+  $("slotPanel").classList.add("hidden");
+  $("statPanel").classList.add("hidden");
+  $("climbPanel").classList.add("hidden");
+  $("resultPanel").classList.remove("hidden");
+  $("resultPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  updateCountLine();
+}
+</script>
+</body>
+</html>
