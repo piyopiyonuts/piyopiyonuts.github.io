@@ -109,7 +109,7 @@
     <div class="err" id="errMsg"></div>
     <button class="btn-main" id="diagBtn">武器を診断する</button>
     <p class="note">※同じ名前なら、いつ診断しても同じ武器が出ます。自分の名前だけじゃなく、家族や友達、推しの名前も入れて比べてみよう。大半は雑魚武器、たまに伝説級が出ます。</p>
-    <div class="ad-container" id="adStart"></div>
+    <div class="ad-container"><!-- admax --><script src="https://adm.shinobi.jp/s/8e7d132704efe4e6fa4a4d2a890ae20d"></script><!-- admax --></div>
   </div>
 
   <div class="card" id="diagnosing">
@@ -129,7 +129,7 @@
       <button class="btn-x" id="shareBtn">𝕏 に投稿する</button>
       <button class="btn-again" id="againBtn">別の名前を診断</button>
     </div>
-    <div class="ad-container" id="adResult"></div>
+    <div class="ad-container"><!-- admax --><script src="https://adm.shinobi.jp/s/8e7d132704efe4e6fa4a4d2a890ae20d"></script><!-- admax --></div>
   </div>
 
   <div class="card">
@@ -141,6 +141,8 @@
     </table>
     <button class="btn-clear" id="clearBtn">リストを消す</button>
   </div>
+
+  <div class="ad-container"><!-- admax --><script src="https://adm.shinobi.jp/s/8e7d132704efe4e6fa4a4d2a890ae20d"></script><!-- admax --></div>
 
   <div class="card howto">
     <h2>遊び方・このゲームについて</h2>
@@ -447,16 +449,5 @@ $("muteBtn").addEventListener("click", () => {
 renderList();
 </script>
 
-<script>
-// 広告（忍者AdMax・統合サイト用）。差し替え可能なようコンテナ内に配置。
-(function(){
-  var s = document.createElement("script");
-  s.src = "https://adm.shinobi.jp/s/8e7d132704efe4e6fa4a4d2a890ae20d";
-  document.getElementById("adStart").appendChild(s);
-  var s2 = document.createElement("script");
-  s2.src = "https://adm.shinobi.jp/s/8e7d132704efe4e6fa4a4d2a890ae20d";
-  document.getElementById("adResult").appendChild(s2);
-})();
-</script>
 </body>
 </html>
