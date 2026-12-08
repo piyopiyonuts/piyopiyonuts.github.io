@@ -28,18 +28,19 @@
   .kv-wrap::after { content:""; position:absolute; inset:0; background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.20) 48%,transparent 62%); transform:translateX(-120%); animation:shine 4.5s ease-in-out infinite; pointer-events:none; }
   @keyframes shine { 0%,55% { transform:translateX(-120%);} 85%,100% { transform:translateX(120%);} }
 
-  /* 明るいパネル（アイドルスロット風） */
   .panel {
     background:linear-gradient(180deg,#ffffff,#f7f1ff);
     border:2px solid #e2d2ff; border-radius:20px; padding:16px 14px; margin-top:14px;
     box-shadow:0 14px 34px rgba(0,0,0,.5);
     color:#33255e; position:relative;
   }
+  #playPanel.rush { border-color:#ffb03a; box-shadow:0 0 0 3px rgba(255,176,58,.8), 0 0 34px rgba(255,140,0,.65), 0 14px 34px rgba(0,0,0,.5); animation:rushglow 1s ease-in-out infinite; }
+  @keyframes rushglow { 0%,100% { box-shadow:0 0 0 3px rgba(255,176,58,.8), 0 0 26px rgba(255,140,0,.55);} 50% { box-shadow:0 0 0 3px rgba(255,80,180,.8), 0 0 40px rgba(255,80,180,.6);} }
   .hidden { display:none !important; }
   .btn {
     display:block; width:100%; padding:16px; border:none; border-radius:999px; cursor:pointer;
     font-size:20px; font-weight:900; letter-spacing:.1em; color:#fff;
-    background:linear-gradient(180deg,#ff8fbE,#f43f8e 60%,#e0266e); box-shadow:0 5px 0 #a3134e, 0 10px 22px rgba(0,0,0,.35), inset 0 1px 0 #fff9;
+    background:linear-gradient(180deg,#ff8fbe,#f43f8e 60%,#e0266e); box-shadow:0 5px 0 #a3134e, 0 10px 22px rgba(0,0,0,.35), inset 0 1px 0 #fff9;
     text-shadow:0 1px 3px rgba(120,0,50,.45);
     animation:btnpulse 1.6s ease-in-out infinite;
   }
@@ -54,13 +55,14 @@
   footer { text-align:center; font-size:11px; color:#cbb8ff; margin-top:22px; line-height:1.8; }
   footer a { color:#e6dcff; }
 
-  /* ステータスバー */
   .statusbar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; align-items:center; }
   .chip { background:#fff; border:1.5px solid #d9c8ff; border-radius:999px; padding:4px 11px; font-size:12px; color:#5a439e; box-shadow:0 2px 5px rgba(90,60,180,.12); }
   .chip b { color:#d6336c; font-size:13px; }
   .chip.gold { border-color:#e8b64c; color:#8a5a00; background:#fff8e1; }
+  .chip.rush { border-color:#ff8a00; color:#fff; font-weight:900; background:linear-gradient(90deg,#ff2a3c,#ff8a00,#ffee00,#00c853,#00b0ff,#7c4dff); background-size:300% 100%; animation:rushchip 1.2s linear infinite; }
+  @keyframes rushchip { to { background-position:300% 0; } }
   .chip.partner { padding:2px 10px 2px 2px; display:inline-flex; align-items:center; gap:6px; }
-  .chip.partner img { width:22px; height:22px; border-radius:50%; object-fit:cover; object-position:top; }
+  .chip.partner img { width:22px; height:22px; border-radius:50%; object-fit:cover; object-position:top; background:#f3ecff; }
   .stage-head { text-align:center; margin-bottom:6px; }
   .stage-name { font-size:23px; font-weight:900; color:#6d28d9; letter-spacing:.03em; }
   .stage-count { font-size:12px; color:#8b7bb8; margin-top:2px; font-weight:700; }
@@ -68,11 +70,19 @@
   .segbar span { width:36px; height:8px; border-radius:99px; background:#eadfff; border:1px solid #d9c8ff; }
   .segbar span.on { background:linear-gradient(90deg,#f43f8e,#ffb03a); box-shadow:0 0 9px rgba(244,63,142,.55); border-color:#ffb03a; }
 
-  /* 女神ログ */
   .goddess { display:flex; gap:10px; align-items:center; background:#fdf2f8; border:1.5px solid #f9c6dd; border-radius:14px; padding:8px 12px 8px 8px; margin-top:8px; }
-  .goddess img { width:54px; height:54px; object-fit:cover; object-position:top; border-radius:10px; box-shadow:0 0 0 2px rgba(232,185,76,.55); }
+  .goddess img { width:54px; height:54px; object-fit:cover; object-position:top center; border-radius:10px; }
   .goddess .glog { font-size:13.5px; line-height:1.65; color:#5b2144; animation:fadeSlide .35s ease; font-weight:600; }
   @keyframes fadeSlide { from { opacity:0; transform:translateY(4px);} to { opacity:1; transform:none;} }
+
+  /* キャラステージ（背景＋透過キャラ） */
+  .char-stage {
+    height:300px; border-radius:14px; margin:10px 0 2px; overflow:hidden; position:relative;
+    background:url("img/bg.png") center 22% / cover; box-shadow:inset 0 -30px 40px rgba(10,5,30,.35), 0 6px 18px rgba(0,0,0,.3);
+    display:flex; align-items:flex-end; justify-content:center;
+  }
+  .char-stage img { height:106%; object-fit:contain; filter:drop-shadow(0 8px 14px rgba(0,0,0,.45)); animation:imgin .55s ease; }
+  @keyframes imgin { from { opacity:0; transform:translateY(10px) scale(.97);} to { opacity:1; transform:none;} }
 
   /* 能力リール（白カード） */
   .reels { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:12px 0; }
@@ -83,6 +93,14 @@
   }
   .cell .gain { font-size:26px; font-weight:900; color:#7c3aed; line-height:1.1; min-height:30px; }
   .cell .gain.plus { color:#12a150; }
+  .cell .gain.zero { color:#a79bc4; }
+  .cell .gain.t-red { color:#ff2038; text-shadow:0 0 12px rgba(255,32,56,.75); font-size:29px; }
+  .cell .gain.t-gold { color:#e8960c; text-shadow:0 0 16px rgba(255,190,40,.95); font-size:30px; }
+  .cell .gain.t-rainbow {
+    background:linear-gradient(90deg,#ff004c,#ff8a00,#e6c800,#00c853,#00b0ff,#7c4dff);
+    -webkit-background-clip:text; background-clip:text; color:transparent; font-size:32px;
+    filter:drop-shadow(0 0 6px rgba(255,120,200,.65));
+  }
   .cell.spinning .gain { filter:blur(1.5px); color:#b79ced; }
   .cell .sname { font-size:11px; color:#8b7bb8; margin-top:2px; font-weight:700; }
   .cell .sval { font-size:14px; font-weight:800; color:#2a2145; }
@@ -92,11 +110,17 @@
   .srank.pop { animation:rankpop .6s ease; }
   @keyframes rankpop { 0% { transform:scale(1);} 40% { transform:scale(1.9) rotate(-8deg);} 100% { transform:scale(1);} }
   .cell.stop { animation:cellstop .45s ease; border-color:#ffb03a; box-shadow:0 0 16px rgba(255,176,58,.75), 0 3px 8px rgba(90,60,180,.15); }
+  .cell.stop-red { animation:cellstop .45s ease; border-color:#ff2038; box-shadow:0 0 20px rgba(255,32,56,.8), 0 3px 8px rgba(90,60,180,.15); }
+  .cell.stop-gold { animation:cellstop .5s ease; border-color:#ffb03a; box-shadow:0 0 26px rgba(255,190,40,.95), 0 3px 8px rgba(90,60,180,.15); }
+  .cell.stop-rainbow { animation:cellstop .55s ease, rainborder 1s linear infinite; border-color:#ff5da2; box-shadow:0 0 30px rgba(160,120,255,.9), 0 3px 8px rgba(90,60,180,.15); }
+  @keyframes rainborder { 0% { border-color:#ff004c;} 25% { border-color:#ff8a00;} 50% { border-color:#00c853;} 75% { border-color:#00b0ff;} 100% { border-color:#ff004c;} }
   @keyframes cellstop { 0% { transform:scale(1);} 35% { transform:scale(1.14);} 100% { transform:scale(1);} }
   .floatgain {
     position:absolute; left:50%; top:0; transform:translateX(-50%); font-size:20px; font-weight:900; color:#12a150;
-    text-shadow:0 0 6px #fff, 0 2px 4px rgba(255,255,255,.9), 0 0 14px rgba(18,161,80,.6); pointer-events:none; animation:floatup 1s ease-out forwards; z-index:5; white-space:nowrap;
+    text-shadow:0 0 6px #fff, 0 2px 4px rgba(255,255,255,.9); pointer-events:none; animation:floatup 1s ease-out forwards; z-index:5; white-space:nowrap;
   }
+  .floatgain.t-red { color:#ff2038; font-size:23px; }
+  .floatgain.t-gold { color:#e8960c; font-size:24px; text-shadow:0 0 10px rgba(255,200,60,.9), 0 0 6px #fff; }
   @keyframes floatup { 0% { opacity:0; transform:translate(-50%,6px) scale(.7);} 20% { opacity:1; transform:translate(-50%,0) scale(1.18);} 100% { opacity:0; transform:translate(-50%,-36px) scale(1);} }
   .spark { position:fixed; width:7px; height:7px; border-radius:50%; background:#ffb03a; pointer-events:none; z-index:65; box-shadow:0 0 8px #ffb03a; }
 
@@ -112,16 +136,18 @@
   .ecell.spinning .esym { filter:blur(2px); color:#b79ced; }
   .ecell.stop { animation:cellstop .45s ease; border-color:#ffb03a; box-shadow:0 0 18px rgba(255,176,58,.8), 0 3px 10px rgba(90,60,180,.15); }
 
-  .evimg { width:100%; max-height:320px; object-fit:cover; object-position:top; border-radius:14px; display:block; margin:12px 0 2px; box-shadow:0 8px 24px rgba(0,0,0,.35); animation:imgin .6s ease; }
-  @keyframes imgin { from { opacity:0; transform:scale(.96);} to { opacity:1; transform:scale(1);} }
   .ladder { display:flex; flex-wrap:wrap; gap:5px; margin:10px 0; }
   .ladder span { font-size:11px; padding:4px 9px; border-radius:99px; background:#fff; border:1.5px solid #d9c8ff; color:#8b7bb8; font-weight:700; transition:all .3s; }
   .ladder span.on { background:linear-gradient(180deg,#ffd968,#f0a832); border-color:#e8b64c; color:#5b3a00; font-weight:900; box-shadow:0 0 10px rgba(240,168,50,.65); transform:scale(1.1); }
 
-  /* アナウンス＆演出オーバーレイ */
   #announce { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none; z-index:60; opacity:0; }
   #announce.show { animation:annIn 2s ease forwards; }
   #announce .big { font-size:40px; font-weight:900; letter-spacing:.06em; color:#ffe9a8; text-align:center; padding:0 16px; text-shadow:0 0 24px rgba(255,170,40,.85), 0 4px 0 #7a4a08, 0 8px 30px rgba(0,0,0,.8); }
+  #announce .big.rainbow {
+    background:linear-gradient(90deg,#ff004c,#ff8a00,#ffee00,#00c853,#00b0ff,#7c4dff);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:none; filter:drop-shadow(0 4px 0 rgba(90,0,60,.55)) drop-shadow(0 8px 24px rgba(0,0,0,.6));
+  }
   #announce .small { font-size:16px; font-weight:700; color:#fff; margin-top:8px; text-shadow:0 2px 10px #000; text-align:center; padding:0 16px; }
   @keyframes annIn { 0% { opacity:0; transform:scale(1.7);} 12% { opacity:1; transform:scale(1);} 80% { opacity:1; transform:scale(1);} 100% { opacity:0; transform:scale(.96);} }
   #flash { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:55; }
@@ -139,7 +165,8 @@
   /* 結果カード */
   .card { background:linear-gradient(180deg,#ffffff,#f7f1ff); border:2.5px solid #e8b64c; border-radius:18px; overflow:hidden; box-shadow:0 16px 40px rgba(0,0,0,.55); position:relative; color:#33255e; }
   .card::after { content:""; position:absolute; inset:0; background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%); transform:translateX(-130%); animation:shine 5s ease-in-out infinite; pointer-events:none; }
-  .card img.main { width:100%; max-height:340px; object-fit:cover; object-position:top; display:block; }
+  .card-visual { height:340px; background:url("img/bg.png") center 22% / cover; display:flex; align-items:flex-end; justify-content:center; box-shadow:inset 0 -30px 40px rgba(10,5,30,.3); }
+  .card-visual img { height:106%; object-fit:contain; filter:drop-shadow(0 8px 16px rgba(0,0,0,.45)); }
   .card .body { padding:16px 14px; }
   .rank-badge { display:inline-block; font-size:14px; font-weight:900; padding:4px 14px; border-radius:99px; background:#6a4fc0; color:#fff; }
   .rank-badge.big { background:linear-gradient(90deg,#e0266e,#f0a832); box-shadow:0 0 16px rgba(240,168,50,.75); animation:rankpop .7s ease .2s both; }
@@ -172,7 +199,7 @@
   <section id="startPanel">
     <div class="kv-wrap"><img class="kv" src="img/kv.png" alt="異世界転生スロット"></div>
     <div class="panel">
-      <p class="howto">チート能力も、ステータスの伸びも、ぜんぶスロット次第。回して回して名声を集め、最後は女魔王との決戦へ。君の転生は伝説になるか、笑い話になるか。</p>
+      <p class="howto">チート能力も、ステータスの伸びも、ぜんぶスロット次第。小さく刻むか、一発デカく当てるか。ヒロインを仲間にしながら名声を集め、最後は女魔王との決戦へ。極まれに「異世界ラッシュ」も発生する。</p>
       <button class="btn" id="startBtn" style="margin-top:12px;">転生する</button>
       <p class="count" id="countText"></p>
     </div>
@@ -188,10 +215,10 @@
       <div class="segbar" id="segBar"></div>
     </div>
     <div class="goddess">
-      <img src="img/goddess.png" alt="女神">
+      <img src="img/goddess.webp" alt="女神">
       <div class="glog" id="glog">女神「さあ、あなたの運命を回しましょう」</div>
     </div>
-    <img id="evImg" class="evimg hidden" alt="">
+    <div id="charStage" class="char-stage hidden"><img id="charImg" alt=""></div>
     <div class="reels" id="statReels"></div>
     <div class="ereels hidden" id="eventReels"></div>
     <div class="ladder hidden" id="ladder"></div>
@@ -202,7 +229,7 @@
   <!-- 結果 -->
   <section id="resultPanel" class="hidden">
     <div class="card">
-      <img class="main" id="resImg" src="img/hero.png" alt="結果イラスト">
+      <div class="card-visual"><img id="resImg" src="img/hero.webp" alt="結果イラスト"></div>
       <div class="body">
         <span class="rank-badge" id="resRank">ランクE</span>
         <h2 id="resHead">村人で終わった</h2>
@@ -225,7 +252,7 @@
 
   <div class="panel howto">
     <h2>遊び方</h2>
-    「転生する」を押したら、あとはスロットを回すだけ。チート能力が決まり、ステージごとに決まった回数スロットを回してステータスを伸ばしていく。途中のイベント（ギルド試験・出会い・名声チャンス・伝説の戦い）で人生が大きく動く。最後は女魔王との決戦。負けても「女神の加護」があれば復活チャンスがある。結果はXでシェアできる。
+    「転生する」を押したら、あとはスロットを回すだけ。ステータスは小さく刻むことが多く、たまにデカい当たり（赤→金→虹の順にレア）が出る。道中ではヒロインが登場し、必要ステータスを満たせば仲間になる。極まれに発生する「異世界ラッシュ」中はデカい当たりの確率が大幅アップ（ただし1回転ごとに50%で終了）。最後は女魔王との決戦で、勝敗はステータス勝負。負けても「女神の加護」があれば復活チャンスがある。結果はXでシェアできる。
     <div class="ad-slot"><script src="https://adm.shinobi.jp/s/8e7d132704efe4e6fa4a4d2a890ae20d"></script></div>
   </div>
 
@@ -246,7 +273,7 @@ const STATS = [
   { key:"pow", name:"筋力" }, { key:"mag", name:"魔力" }, { key:"int", name:"知力" },
   { key:"cha", name:"魅力" }, { key:"luk", name:"運" }
 ];
-const rankOf = v => v >= 90 ? "S" : v >= 70 ? "A" : v >= 55 ? "B" : v >= 40 ? "C" : "D";
+const rankOf = v => v >= 70 ? "S" : v >= 55 ? "A" : v >= 40 ? "B" : v >= 25 ? "C" : "D";
 const rankIdx = r => ["D","C","B","A","S"].indexOf(r);
 const fmt = n => n >= 10000 ? (Math.round(n/1000)/10).toLocaleString("ja-JP") + "万人" : Math.round(n).toLocaleString("ja-JP") + "人";
 const fmtNum = n => Math.round(n).toLocaleString("ja-JP");
@@ -255,31 +282,84 @@ const FAST = new URLSearchParams(location.search).has("fast");
 const T = ms => FAST ? Math.min(ms, 30) : ms;
 function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-/* ===== 音（Web Audio合成） ===== */
-let actx = null, muted = false;
-function ac() { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); return actx; }
-function tone(f, t, d, type, g) {
+/* ===== 音（Web Audio合成：SE＋BGM） ===== */
+let actx = null, master = null, muted = false;
+function ac() {
+  if (!actx) {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    master = actx.createGain(); master.gain.value = .9; master.connect(actx.destination);
+  }
+  if (actx.state === "suspended") actx.resume();
+  return actx;
+}
+function tone(f, t, d, type, g, dest) {
   if (muted) return;
   try {
     const a = ac(), o = a.createOscillator(), gn = a.createGain(), s = a.currentTime + t;
     o.type = type || "square"; o.frequency.setValueAtTime(f, s);
     gn.gain.setValueAtTime(g || .06, s); gn.gain.exponentialRampToValueAtTime(.0001, s + d);
-    o.connect(gn).connect(a.destination); o.start(s); o.stop(s + d);
+    o.connect(gn).connect(dest || master); o.start(s); o.stop(s + d);
   } catch (e) {}
 }
 const sndTick = () => tone(1200 + Math.random()*300, 0, .03, "square", .022);
 const sndStop = () => { tone(280, 0, .09, "square", .08); tone(540, .02, .09, "square", .05); };
+const sndThud = () => tone(130, 0, .12, "sine", .1);
+const sndRed = () => { tone(392, 0, .1, "square", .07); tone(587, .06, .12, "square", .07); };
+const sndGold = () => [1047,1319,1568].forEach((f,i)=>tone(f, i*.06, .16, "triangle", .09));
+const sndRainbow = () => [523,659,784,1047,1319,1568,2093].forEach((f,i)=>tone(f, i*.05, .2, "triangle", .09));
 const sndGood = () => [523,659,784,1047].forEach((f,i)=>tone(f, i*.09, .16, "triangle", .08));
 const sndBad = () => { tone(220, 0, .25, "sawtooth", .06); tone(160, .1, .3, "sawtooth", .06); };
 const sndFanfare = () => [523,523,523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f, i*.11, .22, "triangle", .09));
 const sndRankUp = () => [784,988,1175,1568].forEach((f,i)=>tone(f, i*.07, .18, "square", .06));
 const sndDrum = () => { tone(120, 0, .2, "sine", .16); tone(90, .05, .25, "sine", .14); };
-$("muteBtn").addEventListener("click", () => { muted = !muted; $("muteBtn").textContent = muted ? "🔇 音OFF" : "🔊 音ON"; if (!muted) sndStop(); });
+$("muteBtn").addEventListener("click", () => {
+  muted = !muted;
+  if (master) master.gain.value = muted ? 0 : .9;
+  $("muteBtn").textContent = muted ? "🔇 音OFF" : "🔊 音ON";
+  if (!muted) sndStop();
+});
+
+/* ===== BGM（シンセ・ループ） ===== */
+const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+const BGM = {
+  mode: "normal", timer: null, step: 0, nextT: 0, gain: null,
+  MODES: {
+    normal: { bpm: 116, chords: [[57,60,64],[53,57,60],[48,52,55],[55,59,62]], bass: [45,41,48,43],
+      melody: [69,0,72,0,76,0,72,0, 69,0,65,0,69,0,72,0, 67,0,72,0,76,0,79,0, 71,0,74,0,71,0,67,0] },
+    rush: { bpm: 152, chords: [[57,60,64],[53,57,60],[48,52,55],[55,59,62]], bass: [45,41,48,43],
+      melody: [69,72,76,79,76,72,74,76, 69,72,77,81,77,72,74,72, 67,71,74,79,74,71,72,74, 71,74,79,83,79,74,76,74] },
+    boss: { bpm: 96, chords: [[57,60,64],[57,60,64],[53,57,60],[52,56,59]], bass: [45,45,41,40],
+      melody: [69,0,0,68,0,0,69,0, 0,0,72,0,69,0,0,0, 65,0,0,64,0,0,65,0, 64,0,0,0,0,0,0,0] }
+  },
+  start(mode) {
+    try { ac(); } catch (e) { return; }
+    this.mode = mode || "normal";
+    if (this.timer) return;
+    if (!this.gain) { this.gain = actx.createGain(); this.gain.gain.value = .4; this.gain.connect(master); }
+    this.step = 0; this.nextT = actx.currentTime + .1;
+    this.timer = setInterval(() => this.schedule(), 90);
+  },
+  setMode(m) { this.mode = m; },
+  stop() { if (this.timer) { clearInterval(this.timer); this.timer = null; } },
+  schedule() {
+    const M = this.MODES[this.mode];
+    const spb = 60 / M.bpm / 2; // 8分音符
+    while (this.nextT < actx.currentTime + .28) {
+      const s = this.step, bar = Math.floor(s / 8) % 4, t = this.nextT - actx.currentTime;
+      const mel = M.melody[s % 32];
+      if (mel && !muted) tone(mf(mel), Math.max(t, 0), .24, "triangle", .16, this.gain);
+      if (s % 4 === 0 && !muted) tone(mf(M.bass[bar]), Math.max(t, 0), .5, "sine", .3, this.gain);
+      if (s % 8 === 0 && !muted) M.chords[bar].forEach(n => tone(mf(n), Math.max(t, 0), 1.6, "triangle", .05, this.gain));
+      this.nextT += spb; this.step++;
+    }
+  }
+};
 
 /* ===== 演出ヘルパー ===== */
-function announce(big, small, holdMs) {
+function announce(big, small, holdMs, rainbow) {
   const a = $("announce");
-  a.querySelector(".big").textContent = big;
+  const b = a.querySelector(".big");
+  b.textContent = big; b.className = "big" + (rainbow ? " rainbow" : "");
   a.querySelector(".small").textContent = small || "";
   a.classList.remove("show"); void a.offsetWidth; a.classList.add("show");
   return wait(T(holdMs || 1500));
@@ -295,17 +375,17 @@ function confetti(n) {
     d.style.background = colors[Math.floor(Math.random()*colors.length)];
     d.style.animationDuration = (1.6 + Math.random()*1.6) + "s";
     d.style.animationDelay = (Math.random()*0.5) + "s";
-    d.style.transform = "rotate(" + Math.random()*360 + "deg)";
     box.appendChild(d);
     setTimeout(() => d.remove(), 4200);
   }
 }
-function sparkle(el) {
+function sparkle(el, color) {
   if (FAST || !el) return;
   const r = el.getBoundingClientRect();
   for (let i = 0; i < 7; i++) {
     const s = document.createElement("div");
     s.className = "spark";
+    if (color) { s.style.background = color; s.style.boxShadow = "0 0 8px " + color; }
     s.style.left = (r.left + r.width/2) + "px"; s.style.top = (r.top + r.height/2) + "px";
     document.body.appendChild(s);
     const ang = Math.random()*Math.PI*2, dist = 34 + Math.random()*36;
@@ -326,9 +406,10 @@ function countUp(el, from, to, dur) {
     if (p < 1) requestAnimationFrame(step);
   })(t0);
 }
-function floatGain(cell, g) {
+function floatGain(cell, g, tier) {
   const f = document.createElement("div");
-  f.className = "floatgain"; f.textContent = "+" + g;
+  f.className = "floatgain" + (tier === "red" ? " t-red" : tier === "gold" || tier === "rainbow" ? " t-gold" : "");
+  f.textContent = "+" + g;
   cell.appendChild(f);
   setTimeout(() => f.remove(), 1050);
 }
@@ -343,39 +424,63 @@ const CHEATS = [
   { name:"聖剣の適性", w:8, bonus:{pow:16}, line:"聖剣に選ばれる資格を授かった。剣を握れば鬼に金棒。" },
   { name:"時戻りの腕輪", w:4, bonus:{luk:16}, line:"一度だけ時間を巻き戻せる腕輪を授かった。……本当に一度だけかは分からない。" }
 ];
-const PARTNERS = [
-  { id:"childhood", name:"幼なじみ", sym:"❀", w:24, img:"img/childhood.png", line:"村で待っていた幼なじみと再会した。「あんた、強くなったね」" },
-  { id:"receptionist", name:"ギルドの受付嬢", sym:"✎", w:22, img:"img/receptionist.png", line:"ギルドの受付嬢と仲良くなった。依頼のたびに笑顔で迎えてくれる。" },
-  { id:"mage", name:"魔法使い", sym:"☾", w:20, img:"img/mage.png", line:"天才魔法使いとパーティを組んだ。口は悪いが腕は超一流。" },
-  { id:"elf", name:"エルフの弓使い", sym:"❧", w:18, img:"img/elf.png", line:"森でエルフの弓使いと出会った。人間への好奇心が強いらしい。" },
-  { id:"hime", name:"姫騎士", sym:"♛", w:11, img:"img/hime.png", line:"王国の姫騎士と共闘した。凛とした佇まいに誰もが見惚れる。" },
-  { id:"maou", name:"女魔王", sym:"♆", w:5, img:"img/maou.png", line:"……魔王城で出会ったのは、敵であるはずの女魔王だった。" }
+const HEROINES = [
+  { id:"childhood", name:"幼なじみ", img:"img/childhood.webp", diff:"かんたん", reqText:"ステータス合計 60以上",
+    check: () => total() >= 60, cur: () => `現在の合計 ${total()}`,
+    intro:"村で待っていた幼なじみが駆けつけた。「あんたの冒険、わたしもついていく！」",
+    ok:"幼なじみが仲間になった！", ng:"幼なじみ「まだ危ないよ…もっと強くなってからね」" },
+  { id:"receptionist", name:"ギルドの受付嬢", img:"img/receptionist.webp", diff:"ふつう", reqText:"ステータス合計 130以上",
+    check: () => total() >= 130, cur: () => `現在の合計 ${total()}`,
+    intro:"ギルドの受付嬢が声をかけてきた。「あなたの依頼達成率、すごいんですよ。私も現場に出たくなっちゃった」",
+    ok:"受付嬢が仲間になった！", ng:"受付嬢「うーん、まだ実績が足りないみたいです」" },
+  { id:"mage", name:"魔法使い", img:"img/mage.webp", diff:"やや難", reqText:"魔力 35以上",
+    check: () => S.stats.mag >= 35, cur: () => `現在の魔力 ${S.stats.mag}`,
+    intro:"天才魔法使いが腕組みして見ている。「あんたの魔力、どれほどのものか見せてみなさい」",
+    ok:"魔法使いが仲間になった！", ng:"魔法使い「ふん、その程度の魔力じゃ話にならないわ」" },
+  { id:"elf", name:"エルフの弓使い", img:"img/elf.webp", diff:"やや難", reqText:"魅力 35以上",
+    check: () => S.stats.cha >= 35, cur: () => `現在の魅力 ${S.stats.cha}`,
+    intro:"森のエルフが弓を下ろした。「人間のくせに、なんだか気になる…」",
+    ok:"エルフが仲間になった！", ng:"エルフ「…まだ、あなたを信じきれない」" },
+  { id:"hime", name:"姫騎士", img:"img/hime.webp", diff:"最難関", reqText:"ステータス合計 250以上",
+    check: () => total() >= 250, cur: () => `現在の合計 ${total()}`,
+    intro:"王国の姫騎士が剣を構える。「私と共に戦う資格があるか、見極めさせてもらう」",
+    ok:"姫騎士が仲間になった！", ng:"姫騎士「力不足だ。出直してくるといい」" }
 ];
 const STAGES = [
-  { name:"修行時代", spins:3, nextLabel:"ギルドへ" },
-  { name:"駆け出し冒険者", spins:3, nextLabel:"運命の出会いへ" },
-  { name:"中堅冒険者", spins:3, nextLabel:"伝説の戦いへ" },
-  { name:"勇者への挑戦", spins:3, nextLabel:"魔王城へ" }
+  { name:"修行時代", spins:3, nextLabel:"出会いへ" },
+  { name:"駆け出し冒険者", spins:3, nextLabel:"出会いへ" },
+  { name:"中堅冒険者", spins:3, nextLabel:"出会いへ" },
+  { name:"勇者への挑戦", spins:3, nextLabel:"出会いへ" }
 ];
 const FAME_LADDER = [100, 300, 1000, 3000, 10000, 30000, 100000];
+/* 上昇値テーブル [値, 重み%] 金(10-14)=2% / 虹(15)=0.5% */
+const GAIN_TABLE = [[0,22],[1,8],[2,17],[3,17],[4,10],[5,8],[6,6],[7,4],[8,3],[9,2.5],[10,1.0],[11,0.5],[12,0.3],[13,0.15],[14,0.05],[15,0.5]];
+const RUSH_TABLE = [[0,5],[1,5],[2,10],[3,12],[4,12],[5,12],[6,12],[7,11],[8,8],[9,5],[10,3],[11,2],[12,1.2],[13,0.6],[14,0.2],[15,1.0]];
+function rollGain(table) {
+  let t = table.reduce((a,x)=>a+x[1],0), r = Math.random()*t;
+  for (const [v,w] of table) { r -= w; if (r <= 0) return v; }
+  return 0;
+}
+const tierOf = g => g >= 15 ? "rainbow" : g >= 10 ? "gold" : g >= 7 ? "red" : g > 0 ? "norm" : "zero";
 
 /* ===== 状態 ===== */
 let S = null, shownFame = 0;
 function newState() {
   const st = {}; STATS.forEach(s => st[s.key] = 6 + Math.floor(Math.random()*13));
-  return { stats: st, skills: ["転生者"], fame: 0, blessing: 0, cheat: null, partner: null,
-           chron: ["転生 ― 異世界に生まれた"], examPassed: false, revived: false, endKey: null };
+  return { stats: st, skills: ["転生者"], fame: 0, blessing: 0, cheat: null, party: [],
+           chron: ["転生 ― 異世界に生まれた"], examPassed: false, revived: false, rush: false, endKey: null };
 }
 const total = () => STATS.reduce((a,s)=>a+S.stats[s.key],0);
-const posRank = () => Math.max(1, Math.min(99999, Math.round(100000 - total()*170 - S.fame*0.5)));
+const posRank = () => Math.max(1, Math.min(99999, Math.round(100000 - total()*290 - S.fame*0.5)));
 
 /* ===== 画面部品 ===== */
 function renderStatus() {
   let html = `<span class="chip">順位 <b>${fmtNum(posRank())}位</b></span>`
     + `<span class="chip">名声 <b id="fameNum">${fmtNum(shownFame)}</b></span>`
     + `<span class="chip">合計 <b>${total()}</b></span>`;
+  if (S.rush) html += `<span class="chip rush">異世界ラッシュ中！</span>`;
   if (S.blessing > 0) html += `<span class="chip gold">女神の加護 ×${S.blessing}</span>`;
-  if (S.partner) html += `<span class="chip partner"><img src="${S.partner.img}" alt="">${S.partner.name}</span>`;
+  html += S.party.map(h=>`<span class="chip partner"><img src="${h.img}" alt="">${h.name}</span>`).join("");
   if (S.skills.length) html += S.skills.map(k=>`<span class="chip gold">${k}</span>`).join("");
   $("statusBar").innerHTML = html;
   countUp($("fameNum"), shownFame, S.fame, 500); shownFame = S.fame;
@@ -402,6 +507,12 @@ function glog(text) {
   g.style.animation = "none"; void g.offsetWidth; g.style.animation = "";
   g.textContent = "女神「" + text + "」";
 }
+function showChar(src) {
+  const cs = $("charStage");
+  if (!src) { cs.classList.add("hidden"); return; }
+  $("charImg").src = src;
+  cs.classList.remove("hidden");
+}
 function showEventReels() {
   $("statReels").classList.add("hidden");
   const er = $("eventReels"); er.classList.remove("hidden");
@@ -419,7 +530,6 @@ function setSub(label, fn) {
 function go(fn) {
   return () => { setMain("……", null, true); setSub(null); fn(); };
 }
-function showEvImg(src) { const i = $("evImg"); if (!src) { i.classList.add("hidden"); return; } i.src = src; i.classList.remove("hidden"); }
 
 /* イベントリール：減速しながら回る。all=trueなら3つ同時に止まる */
 async function spinEventReel(pool, finals, all) {
@@ -449,7 +559,7 @@ async function spinEventReel(pool, finals, all) {
   if (all) {
     await wait(T(1250));
     [0,1,2].forEach(stopOne);
-    sndStop(); cells.forEach(sparkle);
+    sndStop(); cells.forEach(c => sparkle(c));
   } else {
     for (let i = 0; i < 3; i++) {
       await wait(T(700 + i*520));
@@ -466,14 +576,17 @@ function startGame() {
   $("startPanel").classList.add("hidden");
   $("resultPanel").classList.add("hidden");
   $("playPanel").classList.remove("hidden");
-  hideEventReels(); showEvImg(null); setSub(null);
+  $("playPanel").classList.remove("rush");
+  hideEventReels(); showChar(null); setSub(null);
   $("ladder").classList.add("hidden");
   renderStatCells(); renderStatus();
+  BGM.start("normal");
   phaseCheat();
 }
 
 async function phaseCheat() {
   setStage("チート能力スロット", "女神からの贈り物", 0, 0);
+  showChar("img/goddess.webp");
   glog("転生おめでとうございます。特別に、チート能力をひとつ授けましょう");
   showEventReels();
   setMain("贈り物を回す", async () => {
@@ -494,14 +607,19 @@ async function phaseCheat() {
 
 async function phaseStage(idx) {
   const st = STAGES[idx];
-  hideEventReels(); showEvImg(null); setSub(null);
+  hideEventReels(); showChar("img/hero.webp"); setSub(null);
   $("ladder").classList.add("hidden");
   let spun = 0;
   setStage(st.name, `スロット ${spun} / ${st.spins}回`, st.spins, 0);
   renderStatCells();
   await announce(st.name, idx === 0 ? "冒険の始まり" : "", 1100);
   glog(idx === 0 ? "まずは修行。スロットを回して力をつけましょう" : `${st.name}の時代。回して、伸ばして、名を上げましょう`);
-  const nexts = [phaseExam, phaseMeet, phaseLegend, phaseMaou];
+  const nexts = [
+    () => phaseRecruit(0, phaseExam),
+    () => phaseRecruit(1, phaseFame),
+    () => phaseRecruit(2, phaseLegend),
+    () => phaseRecruit(3, () => phaseRecruit(4, phaseMaou))
+  ];
   async function spinHandler() {
     setMain("回転中…", null, true);
     await spinStats(idx);
@@ -509,41 +627,63 @@ async function phaseStage(idx) {
     setStage(st.name, `スロット ${spun} / ${st.spins}回`, st.spins, spun);
     renderStatus();
     if (spun < st.spins) setMain("回す", spinHandler);
-    else { sndGood(); setMain(st.nextLabel, go(() => nexts[idx]())); }
+    else { sndGood(); setMain(st.nextLabel, go(nexts[idx])); }
   }
   setMain("回す", spinHandler);
 }
 
 /* 能力スロットを1回回す（1つずつ間を置いて止まる） */
 async function spinStats(stageIdx) {
+  /* 異世界ラッシュ判定 */
+  if (!S.rush && Math.random() < 0.02) {
+    S.rush = true;
+    $("playPanel").classList.add("rush");
+    BGM.setMode("rush");
+    renderStatus();
+    confetti(50);
+    await announce("異世界ラッシュ！", "デカい当たりの確率が大幅アップ！", 1500, true);
+  }
+  const table = S.rush ? RUSH_TABLE : GAIN_TABLE;
   const cells = STATS.map(s => $("cell-"+s.key));
-  cells.forEach(c => { c.classList.add("spinning"); c.classList.remove("stop"); c.querySelector(".gain").classList.remove("plus"); });
+  cells.forEach(c => { c.classList.add("spinning"); c.classList.remove("stop","stop-red","stop-gold","stop-rainbow"); const ge = c.querySelector(".gain"); ge.className = "gain"; });
   const iv = setInterval(() => {
-    STATS.forEach((s,i) => { if (!cells[i].classList.contains("stop")) cells[i].querySelector(".gain").textContent = "+" + Math.floor(Math.random()*18); });
+    STATS.forEach((s,i) => { if (!cells[i].classList.contains("stop")) cells[i].querySelector(".gain").textContent = "+" + Math.floor(Math.random()*16); });
     sndTick();
   }, 65);
   const boost = S.revived ? 1.5 : 1;
   const rankUps = [];
+  let rainbowHit = null;
   for (let i = 0; i < STATS.length; i++) {
     await wait(T(620 + i*580));
     const s = STATS[i];
     const oldV = S.stats[s.key], oldR = rankOf(oldV);
-    let g = Math.floor(Math.random()*13) + (stageIdx >= 2 ? Math.floor(Math.random()*5) : 0);
+    let g = rollGain(table);
     g = Math.round(g * boost);
+    const tier = tierOf(g);
     S.stats[s.key] += g;
     const cell = cells[i];
-    cell.classList.remove("spinning"); cell.classList.add("stop");
+    cell.classList.remove("spinning");
+    cell.classList.add(tier === "red" ? "stop-red" : tier === "gold" ? "stop-gold" : tier === "rainbow" ? "stop-rainbow" : "stop");
     const gainEl = cell.querySelector(".gain");
-    gainEl.textContent = "+" + g; gainEl.classList.add("plus");
-    floatGain(cell, g);
+    gainEl.textContent = "+" + g;
+    gainEl.classList.add(tier === "zero" ? "zero" : "plus");
+    if (tier === "red") gainEl.classList.add("t-red");
+    if (tier === "gold") gainEl.classList.add("t-gold");
+    if (tier === "rainbow") gainEl.classList.add("t-rainbow");
+    floatGain(cell, g, tier);
     countUp(cell.querySelector(".vnum"), oldV, S.stats[s.key], 420);
     const newR = rankOf(S.stats[s.key]);
     const badge = cell.querySelector(".srank");
     badge.className = "srank r" + newR; badge.textContent = newR;
     if (rankIdx(newR) > rankIdx(oldR)) { badge.classList.add("pop"); rankUps.push({ name: s.name, r: newR }); }
-    sndStop(); sparkle(cell);
+    if (tier === "rainbow") { sndRainbow(); sparkle(cell, "#c99aff"); rainbowHit = s.name; }
+    else if (tier === "gold") { sndGold(); sparkle(cell, "#ffcf4d"); }
+    else if (tier === "red") { sndRed(); sparkle(cell, "#ff5d6e"); }
+    else if (tier === "zero") sndThud();
+    else { sndStop(); sparkle(cell); }
   }
   clearInterval(iv);
+  if (rainbowHit) { confetti(36); await announce("虹ボーナス！", `${rainbowHit} +15`, 1200, true); }
   const bigUps = rankUps.filter(u => u.r === "A" || u.r === "S");
   if (bigUps.length) { sndRankUp(); await announce("ランクアップ！", bigUps.map(u=>`${u.name} ${u.r}`).join(" ／ "), 1200); }
   if (S.examPassed) {
@@ -554,18 +694,54 @@ async function spinStats(stageIdx) {
     glog(`合計ステータス ${total()}。${total() >= 100 ? "なかなかの成長ぶりです" : "まだまだこれからです"}`);
   }
   checkSkillMilestones();
+  /* ラッシュ終了判定（1回転ごとに50%） */
+  if (S.rush && Math.random() < 0.5) {
+    S.rush = false;
+    $("playPanel").classList.remove("rush");
+    BGM.setMode("normal");
+    glog("異世界ラッシュは終わってしまった…");
+  }
   renderStatus();
 }
 function checkSkillMilestones() {
   const t = total();
-  const cand = [[150,"駆け出しの星"],[220,"ギルドの顔"],[300,"実力者"],[380,"英雄候補"],[460,"生ける伝説"]];
+  const cand = [[120,"駆け出しの星"],[170,"ギルドの顔"],[220,"実力者"],[270,"英雄候補"],[320,"生ける伝説"]];
   for (const [th, name] of cand) if (t >= th && !S.skills.includes(name)) { S.skills.push(name); S.chron.push(`称号 ― 「${name}」と呼ばれるようになった`); }
+}
+
+/* ヒロイン勧誘イベント */
+async function phaseRecruit(hi, next) {
+  const h = HEROINES[hi];
+  hideEventReels();
+  showChar(h.img);
+  setStage(h.name + "との出会い", `攻略難易度：${h.diff} ／ 必要：${h.reqText}（${h.cur()}）`, 0, 0);
+  await announce("出会い", h.name, 1000);
+  glog(h.intro);
+  setMain("声をかける", async () => {
+    setMain("……", null, true);
+    sndDrum();
+    await wait(T(650));
+    if (h.check()) {
+      S.party.push(h); S.fame += 300;
+      S.chron.push(`仲間に ― ${h.name}が仲間になった`);
+      confetti(40); sndFanfare();
+      await announce("仲間になった！", h.name, 1400);
+      glog(h.ok);
+      renderStatus();
+    } else {
+      S.chron.push(`出会い ― ${h.name}は仲間にならなかった`);
+      sndBad();
+      await announce("まだ早かった…", `必要：${h.reqText}`, 1200);
+      glog(h.ng);
+    }
+    setMain("次へ進む", go(next));
+  });
 }
 
 /* ギルド登録試験 */
 async function phaseExam() {
   setStage("ギルド登録試験", "剣の紋章3つで一発合格", 0, 0);
-  showEvImg(null);
+  showChar("img/hero.webp");
   await announce("ギルド登録試験", "運命の判定", 1100);
   glog("冒険者ギルドの登録試験です。剣の紋章を3つ揃えてみせましょう");
   const pool = [{sym:"⚔",name:"剣"},{sym:"★",name:"星"},{sym:"✚",name:"回復"},{sym:"◆",name:"宝石"},{sym:"7",name:"七"}];
@@ -605,29 +781,9 @@ async function phaseExam() {
   });
 }
 
-/* 出会いイベント */
-async function phaseMeet() {
-  setStage("運命の出会い", "恋の相手はスロット次第", 0, 0);
-  await announce("運命の出会い", "", 1100);
-  glog("冒険の途中で、運命の出会いが待っています");
-  const pool = PARTNERS.map(p=>({sym:p.sym, name:p.name}));
-  showEventReels();
-  setMain("出会いを回す", async () => {
-    setMain("回転中…", null, true);
-    const p = wpick(PARTNERS); S.partner = p;
-    await spinEventReel(pool, [{sym:p.sym,name:p.name},{sym:p.sym,name:p.name},{sym:p.sym,name:p.name}]);
-    showEvImg(p.img);
-    S.chron.push(`出会い ― ${p.name}と出会った`);
-    await announce("出会い", p.name, 1300);
-    glog(p.line);
-    sndGood(); renderStatus();
-    setMain("名声チャンスへ", go(phaseFame));
-  });
-}
-
 /* 名声チャンス */
 async function phaseFame() {
-  hideEventReels(); showEvImg(null);
+  hideEventReels(); showChar("img/hero.webp");
   setStage("名声チャンス", "噂はどこまで広がる？", 0, 0);
   await announce("名声チャンス", "欲張ると途切れる", 1100);
   const lad = $("ladder"); lad.classList.remove("hidden");
@@ -663,7 +819,7 @@ async function phaseFame() {
 /* 伝説の戦い */
 async function phaseLegend() {
   setStage("伝説の戦い", "3回回し切れば勝利", 3, 0);
-  showEvImg("img/hero.png");
+  showChar("img/hero.webp");
   await announce("伝説の戦い", "古龍との一騎打ち", 1200);
   glog("古龍との戦いです。3回スロットを回し切れば、あなたの勝ち");
   const pool = [{sym:"⚔",name:"剣"},{sym:"★",name:"星"},{sym:"✚",name:"回復"},{sym:"☾",name:"月"},{sym:"♛",name:"王冠"}];
@@ -681,7 +837,7 @@ async function phaseLegend() {
       S.blessing += 1; S.fame += 5000;
       if (!S.skills.includes("語り継がれる者")) S.skills.push("語り継がれる者");
       S.chron.push("伝説の戦い ― 古龍を退け、女神の加護を得た");
-      showEvImg("img/goddess.png");
+      showChar("img/goddess.webp");
       confetti(70); sndFanfare();
       await announce("古龍討伐！", "女神の加護×1 ／ 名声+5,000人", 1600);
       glog("加護は魔王戦で倒れた時、復活のチャンスになります");
@@ -691,26 +847,27 @@ async function phaseLegend() {
   });
 }
 
-/* 魔王戦 */
+/* 魔王戦（ステータス勝負） */
 async function phaseMaou(revenge) {
-  setStage(revenge ? "魔王戦・リベンジ" : "魔王戦", "女魔王との決戦", 0, 0);
-  showEvImg("img/maou.png");
-  hideEventReels();
+  setStage(revenge ? "魔王戦・リベンジ" : "魔王戦", "勝敗はステータスで決まる", 0, 0);
+  showChar("img/maou.webp");
+  hideEventReels(); renderStatCells();
   $("vignette").classList.add("go");
+  BGM.setMode("boss");
   await announce(revenge ? "リベンジ戦" : "魔王戦", "女魔王との決戦", 1300);
-  glog(revenge ? "加護の力で蘇ったあなたは、再び魔王城へ" : "ついに魔王城。相手は女魔王です。全てはこの一戦に");
-  const pool = [{sym:"⚔",name:"剣"},{sym:"★",name:"星"},{sym:"✚",name:"回復"},{sym:"♆",name:"魔王"},{sym:"7",name:"七"}];
+  const power = S.stats.pow + S.stats.mag + (revenge ? 25 : 0);
+  glog(`決戦の時。あなたの戦闘力（筋力+魔力）は ${power}。女魔王に届くか…？`);
   setMain("魔王に挑む", async () => {
     setMain("決戦中…", null, true);
     sndDrum();
-    showEventReels();
-    const finals = [0,1,2].map(()=> pool[Math.floor(Math.random()*pool.length)]);
-    await spinEventReel(pool, finals);
-    $("vignette").classList.remove("go");
+    await wait(T(900));
+    doFlash();
     $("playPanel").classList.remove("shake"); void $("playPanel").offsetWidth; $("playPanel").classList.add("shake");
-    const power = S.stats.pow + S.stats.mag + (revenge ? 40 : 0);
-    const canWin = power >= 205;
-    const canRescue = power >= 230 && (S.stats.cha >= 88 || S.stats.int >= 92);
+    sndDrum();
+    await wait(T(900));
+    $("vignette").classList.remove("go");
+    const canWin = power >= 105;
+    const canRescue = power >= 125 && (S.stats.cha >= 60 || S.stats.int >= 64);
     if (canRescue && Math.random() < 0.6) return finish("rescue");
     if (canWin) return finish("win");
     if (S.blessing > 0) return phaseRevive();
@@ -721,10 +878,11 @@ async function phaseMaou(revenge) {
 /* 復活チャレンジ */
 async function phaseRevive() {
   setStage("女神の加護", "復活リール、3回まで", 3, 0);
-  showEvImg("img/goddess.png");
+  showChar("img/goddess.webp");
   hideEventReels();
   S.blessing -= 1; renderStatus();
   doFlash();
+  BGM.setMode("normal");
   await announce("女神の加護", "復活のチャンス", 1300);
   glog("倒れたあなたに、女神の加護が光ります。同じ紋章を3つ揃えれば復活です");
   const pool = [{sym:"✚",name:"加護"},{sym:"★",name:"星"},{sym:"⚔",name:"剣"},{sym:"7",name:"七"}];
@@ -761,8 +919,10 @@ async function phaseRevive() {
 /* ===== 結果 ===== */
 function finish(endKey) {
   S.endKey = endKey;
+  BGM.stop();
+  $("playPanel").classList.remove("rush");
   const t = total();
-  const score = t + S.fame/50;
+  const score = t + S.fame/200;
   let rank, head, title;
   const topStat = STATS.reduce((a,s)=> S.stats[s.key] > S.stats[a.key] ? s : a, STATS[0]);
   const titles = { pow:"剣聖", mag:"大魔導士", int:"賢者", cha:"真の勇者", luk:"幸運王" };
@@ -770,34 +930,32 @@ function finish(endKey) {
     rank = "SSS"; head = "女魔王を救済し、世界に平和が戻った"; title = "女魔王を救いし者";
     S.chron.push("魔王戦 ― 女魔王を救済した（最レア結末）");
   } else if (endKey === "win") {
-    rank = score >= 750 ? "SS" : score >= 620 ? "S" : score >= 500 ? "A" : "B";
+    rank = score >= 460 ? "SS" : score >= 400 ? "S" : score >= 330 ? "A" : "B";
     head = "女魔王を討伐し、世界を救った";
     title = titles[topStat.key];
     S.chron.push("魔王戦 ― 女魔王を討伐した");
   } else {
-    rank = score >= 500 ? "B" : score >= 380 ? "C" : score >= 260 ? "D" : "E";
+    rank = score >= 300 ? "C" : score >= 220 ? "D" : "E";
     head = "魔王の前に散った"; title = "魔王に散った冒険者";
     S.chron.push("魔王戦 ― 力及ばず敗北した");
   }
-  if (endKey !== "rescue" && endKey !== "defeat" && score >= 900) rank = "SSS";
+  if (endKey === "win" && score >= 520) rank = "SSS";
 
-  const p = S.partner;
-  let love = "恋の相手とは巡り会えなかった。";
-  if (p) {
-    let married = false;
-    if (p.id === "maou") married = endKey === "rescue";
-    else if (endKey !== "defeat") {
-      if (p.id === "childhood") married = true;
-      else if (p.id === "receptionist") married = t >= 250;
-      else if (p.id === "mage") married = S.stats.mag >= 70;
-      else if (p.id === "elf") married = S.stats.cha >= 60;
-      else if (p.id === "hime") married = t >= 380;
-    }
-    if (p.id === "maou" && endKey === "win") love = "女魔王は討伐された。城で交わした言葉だけが、胸に残った。";
-    else if (married) love = `${p.name}と結ばれた。冒険の先に待っていたのは、穏やかで幸せな日々だった。`;
-    else if (endKey === "defeat") love = `${p.name}の待つ世界には、帰れなかった。`;
-    else love = `${p.name}とは結ばれなかった。想いは、冒険の思い出と共に胸にしまった。`;
-    if (married) S.chron.push(`その後 ― ${p.name}と結ばれた`);
+  /* 恋愛結果：仲間の中で最も難易度が高いヒロインと結ばれる */
+  let love, wifeImg = null;
+  if (endKey === "rescue") {
+    love = "女魔王と結ばれた。敵同士だった二人に、静かで幸せな日々が訪れた。";
+    wifeImg = "img/maou.webp";
+    S.chron.push("その後 ― 女魔王と結ばれた");
+  } else if (endKey === "defeat") {
+    love = S.party.length ? "仲間たちの待つ場所へは、帰れなかった。" : "恋の相手とは巡り会えなかった。";
+  } else if (S.party.length) {
+    const wife = S.party[S.party.length - 1];
+    love = `${wife.name}と結ばれた。冒険の先に待っていたのは、穏やかで幸せな日々だった。`;
+    wifeImg = wife.img;
+    S.chron.push(`その後 ― ${wife.name}と結ばれた`);
+  } else {
+    love = "恋の相手とは巡り会えなかった。";
   }
 
   const count = Number(localStorage.getItem("isekaiSlotCount") || 0) + 1;
@@ -807,19 +965,17 @@ function finish(endKey) {
   $("playPanel").classList.add("hidden");
   $("resultPanel").classList.remove("hidden");
   const img = $("resImg");
-  img.onerror = () => { img.onerror = null; img.src = "img/hero.png"; };
-  if (endKey === "rescue" || endKey === "defeat") img.src = "img/maou.png";
-  else if (p && love.includes("結ばれた")) img.src = p.img;
-  else img.src = "img/hero.png";
+  img.onerror = () => { img.onerror = null; img.src = "img/hero.webp"; };
+  img.src = endKey === "defeat" ? "img/maou.webp" : (wifeImg || "img/hero.webp");
   const rb = $("resRank");
   rb.textContent = "ランク" + rank; rb.className = "rank-badge" + (["SSS","SS","S"].includes(rank) ? " big" : "");
   $("resHead").textContent = head;
-  $("resTitle").textContent = `称号「${title}」／ チート：${S.cheat.name}`;
+  $("resTitle").textContent = `称号「${title}」／ チート：${S.cheat.name}／ 仲間 ${S.party.length}人`;
   $("resPos").textContent = fmtNum(posRank()) + "位";
   $("resFame").textContent = fmt(S.fame);
   $("resTotal").textContent = t;
   $("resStats").innerHTML = STATS.map(s => `<tr><td>${s.name}</td><td>${S.stats[s.key]} <span class="srank r${rankOf(S.stats[s.key])}">${rankOf(S.stats[s.key])}</span></td></tr>`).join("");
-  $("resSkills").innerHTML = "特殊能力：" + S.skills.map(k=>`「${k}」`).join(" ");
+  $("resSkills").innerHTML = "特殊能力：" + S.skills.map(k=>`「${k}」`).join(" ") + (S.party.length ? "<br>仲間：" + S.party.map(h=>h.name).join("・") : "");
   $("resLove").textContent = love;
   $("resChron").innerHTML = S.chron.map(c=>`・${c}`).join("<br>");
   S.finalRank = rank; S.finalTitle = title; S.finalHead = head;
