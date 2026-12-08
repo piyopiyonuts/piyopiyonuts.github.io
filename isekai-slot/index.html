@@ -204,7 +204,7 @@
   <section id="startPanel">
     <div class="kv-wrap"><img class="kv" src="img/kv.png" alt="異世界転生スロット"></div>
     <div class="panel">
-      <p class="howto">チート能力も、ステータスの伸びも、ぜんぶスロット次第。小さく刻むか、一発デカく当てるか。ヒロインを仲間にしながら名声を集め、最後は女魔王との決戦へ。極まれに「異世界ラッシュ」も発生する。</p>
+      <p class="howto">チート能力も、ステータスの伸びも、ぜんぶスロット次第。小さく刻むか、一発デカく当てるか。道中で出会うヒロインから相棒を1人だけ選び、名声を集めて、最後は女魔王との決戦へ。極まれに「異世界ラッシュ」も発生する。</p>
       <button class="btn" id="startBtn" style="margin-top:12px;">転生する</button>
       <p class="count" id="countText"></p>
     </div>
@@ -257,7 +257,7 @@
 
   <div class="panel howto">
     <h2>遊び方</h2>
-    「転生する」を押したら、あとはスロットを回すだけ。ステータスは小さく刻むことが多く、たまにデカい当たり（赤→金→虹の順にレア）が出る。道中ではヒロインが登場し、必要ステータスを満たせば仲間になる。極まれに発生する「異世界ラッシュ」中はデカい当たりの確率が大幅アップ（ただし1回転ごとに50%で終了）。最後は女魔王との決戦で、勝敗はステータス勝負。負けても「女神の加護」があれば復活チャンスがある。結果はXでシェアできる。
+    「転生する」を押したら、あとはスロットを回すだけ。ステータスは小さく刻むことが多く、たまにデカい当たり（赤→金→虹の順にレア）が出る。道中ではヒロインが登場し、条件を満たせば「相棒」として1人だけ連れて行ける（後から別の子を選ぶと入れ替え）。相棒は戦闘力を底上げし、魔王戦の勝敗は戦闘力（筋力+魔力+相棒ボーナス）で決まる。結婚は魅力勝負で、相棒ごとに必要な魅力値が違う。そして最難関の攻略対象は――勝った先に待つ女魔王。極まれに発生する「異世界ラッシュ」中はデカい当たりの確率が大幅アップ（ただし1回転ごとに50%で終了）。負けても「女神の加護」があれば復活チャンスがある。結果はXでシェアできる。
     <div class="ad-slot"><script src="https://adm.shinobi.jp/s/8e7d132704efe4e6fa4a4d2a890ae20d"></script></div>
   </div>
 
@@ -454,27 +454,29 @@ const CHEATS = [
   { name:"時戻りの腕輪", w:4, bonus:{luk:16}, line:"一度だけ時間を巻き戻せる腕輪を授かった。……本当に一度だけかは分からない。" }
 ];
 const HEROINES = [
-  { id:"childhood", name:"幼なじみ", img:"img/childhood.webp", diff:"かんたん", reqText:"ステータス合計 60以上",
+  { id:"childhood", name:"幼なじみ", img:"img/childhood.webp", diff:"かんたん", reqText:"ステータス合計 60以上", battle:5, marryCha:20,
     check: () => total() >= 60, cur: () => `現在の合計 ${total()}`,
     intro:"村で待っていた幼なじみが駆けつけた。「あんたの冒険、わたしもついていく！」",
-    ok:"幼なじみが仲間になった！", ng:"幼なじみ「まだ危ないよ…もっと強くなってからね」" },
-  { id:"receptionist", name:"ギルドの受付嬢", img:"img/receptionist.webp", diff:"ふつう", reqText:"ステータス合計 130以上",
-    check: () => total() >= 130, cur: () => `現在の合計 ${total()}`,
+    ok:"幼なじみを連れて行くことにした！", ng:"幼なじみ「まだ危ないよ…もっと強くなってからね」" },
+  { id:"receptionist", name:"ギルドの受付嬢", img:"img/receptionist.webp", diff:"ふつう", reqText:"ステータス合計 165以上", battle:10, marryCha:35,
+    check: () => total() >= 165, cur: () => `現在の合計 ${total()}`,
     intro:"ギルドの受付嬢が声をかけてきた。「あなたの依頼達成率、すごいんですよ。私も現場に出たくなっちゃった」",
-    ok:"受付嬢が仲間になった！", ng:"受付嬢「うーん、まだ実績が足りないみたいです」" },
-  { id:"mage", name:"魔法使い", img:"img/mage.webp", diff:"やや難", reqText:"魔力 35以上",
-    check: () => S.stats.mag >= 35, cur: () => `現在の魔力 ${S.stats.mag}`,
+    ok:"受付嬢を連れて行くことにした！", ng:"受付嬢「うーん、まだ実績が足りないみたいです」" },
+  { id:"mage", name:"魔法使い", img:"img/mage.webp", diff:"やや難", reqText:"魔力 45以上", battle:25, marryCha:50,
+    check: () => S.stats.mag >= 45, cur: () => `現在の魔力 ${S.stats.mag}`,
     intro:"天才魔法使いが腕組みして見ている。「あんたの魔力、どれほどのものか見せてみなさい」",
-    ok:"魔法使いが仲間になった！", ng:"魔法使い「ふん、その程度の魔力じゃ話にならないわ」" },
-  { id:"elf", name:"エルフの弓使い", img:"img/elf.webp", diff:"やや難", reqText:"魅力 35以上",
-    check: () => S.stats.cha >= 35, cur: () => `現在の魅力 ${S.stats.cha}`,
+    ok:"魔法使いを連れて行くことにした！", ng:"魔法使い「ふん、その程度の魔力じゃ話にならないわ」" },
+  { id:"elf", name:"エルフの弓使い", img:"img/elf.webp", diff:"やや難", reqText:"魅力 48以上", battle:20, marryCha:60,
+    check: () => S.stats.cha >= 48, cur: () => `現在の魅力 ${S.stats.cha}`,
     intro:"森のエルフが弓を下ろした。「人間のくせに、なんだか気になる…」",
-    ok:"エルフが仲間になった！", ng:"エルフ「…まだ、あなたを信じきれない」" },
-  { id:"hime", name:"姫騎士", img:"img/hime.webp", diff:"最難関", reqText:"ステータス合計 250以上",
-    check: () => total() >= 250, cur: () => `現在の合計 ${total()}`,
+    ok:"エルフを連れて行くことにした！", ng:"エルフ「…まだ、あなたを信じきれない」" },
+  { id:"hime", name:"姫騎士", img:"img/hime.webp", diff:"最難関", reqText:"ステータス合計 295以上", battle:35, marryCha:75,
+    check: () => total() >= 295, cur: () => `現在の合計 ${total()}`,
     intro:"王国の姫騎士が剣を構える。「私と共に戦う資格があるか、見極めさせてもらう」",
-    ok:"姫騎士が仲間になった！", ng:"姫騎士「力不足だ。出直してくるといい」" }
+    ok:"姫騎士を連れて行くことにした！", ng:"姫騎士「力不足だ。出直してくるといい」" }
 ];
+const MAOU_MARRY_CHA = 95;
+const WIN_POWER = 130;
 const STAGES = [
   { name:"修行時代", spins:3, nextLabel:"出会いへ" },
   { name:"駆け出し冒険者", spins:3, nextLabel:"出会いへ" },
@@ -496,20 +498,22 @@ const tierOf = g => g >= 15 ? "rainbow" : g >= 10 ? "gold" : g >= 7 ? "red" : g 
 let S = null, shownFame = 0;
 function newState() {
   const st = {}; STATS.forEach(s => st[s.key] = 6 + Math.floor(Math.random()*13));
-  return { stats: st, skills: ["転生者"], fame: 0, blessing: 0, cheat: null, party: [],
+  return { stats: st, skills: ["転生者"], fame: 0, blessing: 0, cheat: null, companion: null,
            chron: ["転生 ― 異世界に生まれた"], examPassed: false, revived: false, rush: false, endKey: null };
 }
 const total = () => STATS.reduce((a,s)=>a+S.stats[s.key],0);
+const combatPower = () => S.stats.pow + S.stats.mag + (S.companion ? S.companion.battle : 0);
 const posRank = () => Math.max(1, Math.min(99999, Math.round(100000 - total()*290 - S.fame*0.5)));
 
 /* ===== 画面部品 ===== */
 function renderStatus() {
   let html = `<span class="chip">順位 <b>${fmtNum(posRank())}位</b></span>`
     + `<span class="chip">名声 <b id="fameNum">${fmtNum(shownFame)}</b></span>`
-    + `<span class="chip">合計 <b>${total()}</b></span>`;
+    + `<span class="chip">合計 <b>${total()}</b></span>`
+    + `<span class="chip">戦闘力 <b>${combatPower()}</b></span>`;
   if (S.rush) html += `<span class="chip rush">異世界ラッシュ中！</span>`;
   if (S.blessing > 0) html += `<span class="chip gold">女神の加護 ×${S.blessing}</span>`;
-  html += S.party.map(h=>`<span class="chip partner"><img src="${h.img}" alt="">${h.name}</span>`).join("");
+  if (S.companion) html += `<span class="chip partner"><img src="${S.companion.img}" alt="">${S.companion.name}（戦闘+${S.companion.battle}）</span>`;
   if (S.skills.length) html += S.skills.map(k=>`<span class="chip gold">${k}</span>`).join("");
   $("statusBar").innerHTML = html;
   countUp($("fameNum"), shownFame, S.fame, 500); shownFame = S.fame;
@@ -587,12 +591,12 @@ async function spinEventReel(pool, finals, all) {
   };
   showSkip(true);
   if (all) {
-    await swait(1250);
+    await swait(900);
     [0,1,2].forEach(stopOne);
     sndStop(); cells.forEach(c => sparkle(c));
   } else {
     for (let i = 0; i < 3; i++) {
-      await swait(700 + i*520);
+      await swait(600 + i*600);
       stopOne(i); sndStop(); sparkle(cells[i]);
     }
   }
@@ -643,7 +647,7 @@ async function phaseStage(idx) {
   let spun = 0;
   setStage(st.name, `スロット ${spun} / ${st.spins}回`, st.spins, 0);
   renderStatCells();
-  await announce(st.name, idx === 0 ? "冒険の始まり" : "", 1100);
+  await announce(st.name, idx === 0 ? "冒険の始まり" : "", 900);
   glog(idx === 0 ? "まずは修行。スロットを回して力をつけましょう" : `${st.name}の時代。回して、伸ばして、名を上げましょう`);
   const nexts = [
     () => phaseRecruit(0, phaseExam),
@@ -684,15 +688,16 @@ async function spinStats(stageIdx) {
     sndTick();
   }, 65);
   const boost = S.revived ? 1.5 : 1;
+  const gains = STATS.map(() => Math.round(rollGain(table) * boost));
   const rankUps = [];
   let rainbowHit = null;
   for (let i = 0; i < STATS.length; i++) {
-    await swait(620 + i*580);
     const s = STATS[i];
-    const oldV = S.stats[s.key], oldR = rankOf(oldV);
-    let g = rollGain(table);
-    g = Math.round(g * boost);
+    const g = gains[i];
     const tier = tierOf(g);
+    const extra = tier === "rainbow" ? 700 : tier === "gold" ? 400 : tier === "red" ? 200 : 0;
+    await swait((i === 0 ? 900 : 880) + extra);
+    const oldV = S.stats[s.key], oldR = rankOf(oldV);
     S.stats[s.key] += g;
     stoppedFlags[i] = true;
     const cell = cells[i];
@@ -747,33 +752,37 @@ function checkSkillMilestones() {
   for (const [th, name] of cand) if (t >= th && !S.skills.includes(name)) { S.skills.push(name); S.chron.push(`称号 ― 「${name}」と呼ばれるようになった`); }
 }
 
-/* ヒロイン勧誘イベント */
+/* ヒロイン選択イベント（連れて行けるのは1人だけ） */
 async function phaseRecruit(hi, next) {
   const h = HEROINES[hi];
   hideEventReels();
   showChar(h.img);
-  setStage(h.name + "との出会い", `攻略難易度：${h.diff} ／ 必要：${h.reqText}（${h.cur()}）`, 0, 0);
+  const curNote = S.companion ? ` ／ 現在の相棒：${S.companion.name}（入れ替えになる）` : "";
+  setStage(h.name + "との出会い", `攻略難易度：${h.diff} ／ 仲間条件：${h.reqText}（${h.cur()}）／ 戦闘ボーナス +${h.battle} ／ 結婚に必要な魅力 ${h.marryCha}${curNote}`, 0, 0);
   await announce("出会い", h.name, 1000);
   glog(h.intro);
-  setMain("声をかける", async () => {
-    setMain("……", null, true);
+  if (!h.check()) {
+    sndBad();
+    await announce("まだ早かった…", `必要：${h.reqText}`, 1100);
+    glog(h.ng);
+    S.chron.push(`出会い ― ${h.name}は条件不足で連れて行けなかった`);
+    setMain("次へ進む", go(next));
+    return;
+  }
+  setMain("連れて行く", async () => {
+    setMain("……", null, true); setSub(null);
     sndDrum();
-    await swait(650);
-    if (h.check()) {
-      S.party.push(h); S.fame += 300;
-      S.chron.push(`仲間に ― ${h.name}が仲間になった`);
-      confetti(40); sndFanfare();
-      await announce("仲間になった！", h.name, 1400);
-      glog(h.ok);
-      renderStatus();
-    } else {
-      S.chron.push(`出会い ― ${h.name}は仲間にならなかった`);
-      sndBad();
-      await announce("まだ早かった…", `必要：${h.reqText}`, 1200);
-      glog(h.ng);
-    }
+    await swait(400);
+    if (S.companion) S.chron.push(`別れ ― ${S.companion.name}と別れた`);
+    S.companion = h; S.fame += 300;
+    S.chron.push(`相棒 ― ${h.name}を連れて行くことにした（戦闘+${h.battle}）`);
+    confetti(40); sndFanfare();
+    await announce("相棒が決まった！", h.name, 1300);
+    glog(h.ok);
+    renderStatus();
     setMain("次へ進む", go(next));
   });
+  setSub("見送る", go(() => { S.chron.push(`出会い ― ${h.name}を見送った`); next(); }));
 }
 
 /* ギルド登録試験（ステータス判定） */
@@ -787,9 +796,9 @@ async function phaseExam() {
     setMain("審査中…", null, true);
     showSkip(true);
     sndDrum();
-    await swait(900);
+    await swait(600);
     doFlash();
-    await swait(500);
+    await swait(350);
     showSkip(false);
     const t = total();
     if (t >= 140) {
@@ -835,7 +844,7 @@ async function phaseFame() {
   setMain("噂を広げる", async function push() {
     setMain("広がり中…", null, true); setSub(null);
     sndDrum();
-    await swait(750);
+    await swait(500);
     const prob = 0.88 - (step+1)*0.11;
     if (Math.random() < prob) {
       step++; S.fame = Math.max(S.fame, FAME_LADDER[step]);
@@ -888,31 +897,35 @@ async function phaseLegend() {
   });
 }
 
-/* 魔王戦（ステータス勝負） */
+/* 魔王戦（戦闘力で勝敗判定） */
 async function phaseMaou(revenge) {
-  setStage(revenge ? "魔王戦・リベンジ" : "魔王戦", "勝敗はステータスで決まる", 0, 0);
+  setStage(revenge ? "魔王戦・リベンジ" : "魔王戦", `戦闘力 ${WIN_POWER}以上で勝利`, 0, 0);
   showChar("img/maou.webp");
   hideEventReels(); renderStatCells();
   $("vignette").classList.add("go");
   BGM.setMode("boss");
   await announce(revenge ? "リベンジ戦" : "魔王戦", "女魔王との決戦", 1300);
-  const power = S.stats.pow + S.stats.mag + (revenge ? 25 : 0);
-  glog(`決戦の時。あなたの戦闘力（筋力+魔力）は ${power}。女魔王に届くか…？`);
+  const power = combatPower() + (revenge ? 25 : 0);
+  const bonusTxt = S.companion ? `（筋力${S.stats.pow}+魔力${S.stats.mag}+${S.companion.name}の援護${S.companion.battle}${revenge ? "+復活の力25" : ""}）` : `（筋力${S.stats.pow}+魔力${S.stats.mag}）`;
+  glog(`決戦の時。あなたの戦闘力は ${power}${bonusTxt}。${WIN_POWER}以上で勝利です`);
   setMain("魔王に挑む", async () => {
     setMain("決戦中…", null, true);
     showSkip(true);
     sndDrum();
-    await swait(900);
+    await swait(650);
     doFlash();
     $("playPanel").classList.remove("shake"); void $("playPanel").offsetWidth; $("playPanel").classList.add("shake");
     sndDrum();
-    await swait(900);
+    await swait(650);
     showSkip(false);
     $("vignette").classList.remove("go");
-    const canWin = power >= 105;
-    const canRescue = power >= 125 && (S.stats.cha >= 60 || S.stats.int >= 64);
-    if (canRescue && Math.random() < 0.6) return finish("rescue");
-    if (canWin) return finish("win");
+    if (power >= WIN_POWER) {
+      if (S.stats.cha >= MAOU_MARRY_CHA) {
+        await announce("女魔王が頬を染めた", "「…ふふ、悪くない男じゃないか」", 1500);
+        return finish("maouLove");
+      }
+      return finish("win");
+    }
     if (S.blessing > 0) return phaseRevive();
     return finish("defeat");
   });
@@ -969,9 +982,9 @@ function finish(endKey) {
   let rank, head, title;
   const topStat = STATS.reduce((a,s)=> S.stats[s.key] > S.stats[a.key] ? s : a, STATS[0]);
   const titles = { pow:"剣聖", mag:"大魔導士", int:"賢者", cha:"真の勇者", luk:"幸運王" };
-  if (endKey === "rescue") {
-    rank = "SSS"; head = "女魔王を救済し、世界に平和が戻った"; title = "女魔王を救いし者";
-    S.chron.push("魔王戦 ― 女魔王を救済した（最レア結末）");
+  if (endKey === "maouLove") {
+    rank = "SSS"; head = "女魔王を射止め、世界に平和が戻った"; title = "女魔王を射止めし者";
+    S.chron.push("魔王戦 ― 女魔王を討ち、そして射止めた（最難関の攻略対象）");
   } else if (endKey === "win") {
     rank = score >= 460 ? "SS" : score >= 400 ? "S" : score >= 330 ? "A" : "B";
     head = "女魔王を討伐し、世界を救った";
@@ -982,23 +995,26 @@ function finish(endKey) {
     head = "魔王の前に散った"; title = "魔王に散った冒険者";
     S.chron.push("魔王戦 ― 力及ばず敗北した");
   }
-  if (endKey === "win" && score >= 520) rank = "SSS";
 
-  /* 恋愛結果：仲間の中で最も難易度が高いヒロインと結ばれる */
+  /* 恋愛結果：相棒との結婚は魅力値で決まる */
   let love, wifeImg = null;
-  if (endKey === "rescue") {
-    love = "女魔王と結ばれた。敵同士だった二人に、静かで幸せな日々が訪れた。";
+  if (endKey === "maouLove") {
+    love = `女魔王と結ばれた。最難関の攻略対象を射止めた、まさに伝説の結末。`;
     wifeImg = "img/maou.webp";
     S.chron.push("その後 ― 女魔王と結ばれた");
   } else if (endKey === "defeat") {
-    love = S.party.length ? "仲間たちの待つ場所へは、帰れなかった。" : "恋の相手とは巡り会えなかった。";
-  } else if (S.party.length) {
-    const wife = S.party[S.party.length - 1];
-    love = `${wife.name}と結ばれた。冒険の先に待っていたのは、穏やかで幸せな日々だった。`;
-    wifeImg = wife.img;
-    S.chron.push(`その後 ― ${wife.name}と結ばれた`);
+    love = S.companion ? `${S.companion.name}の待つ場所へは、帰れなかった。` : "恋の相手とは巡り会えなかった。";
+  } else if (S.companion) {
+    const c = S.companion;
+    if (S.stats.cha >= c.marryCha) {
+      love = `${c.name}と結ばれた。冒険の先に待っていたのは、穏やかで幸せな日々だった。`;
+      wifeImg = c.img;
+      S.chron.push(`その後 ― ${c.name}と結ばれた`);
+    } else {
+      love = `${c.name}とは結ばれなかった（結婚には魅力${c.marryCha}が必要、あと${c.marryCha - S.stats.cha}足りない）。とはいえ、生涯の相棒として共に歩んだ。`;
+    }
   } else {
-    love = "恋の相手とは巡り会えなかった。";
+    love = "相棒はいなかった。一人で世界を救うのも、悪くない人生だった。";
   }
 
   const count = Number(localStorage.getItem("isekaiSlotCount") || 0) + 1;
@@ -1013,16 +1029,16 @@ function finish(endKey) {
   const rb = $("resRank");
   rb.textContent = "ランク" + rank; rb.className = "rank-badge" + (["SSS","SS","S"].includes(rank) ? " big" : "");
   $("resHead").textContent = head;
-  $("resTitle").textContent = `称号「${title}」／ チート：${S.cheat.name}／ 仲間 ${S.party.length}人`;
+  $("resTitle").textContent = `称号「${title}」／ チート：${S.cheat.name}／ 相棒：${S.companion ? S.companion.name : "なし"}`;
   $("resPos").textContent = fmtNum(posRank()) + "位";
   $("resFame").textContent = fmt(S.fame);
   $("resTotal").textContent = t;
   $("resStats").innerHTML = STATS.map(s => `<tr><td>${s.name}</td><td>${S.stats[s.key]} <span class="srank r${rankOf(S.stats[s.key])}">${rankOf(S.stats[s.key])}</span></td></tr>`).join("");
-  $("resSkills").innerHTML = "特殊能力：" + S.skills.map(k=>`「${k}」`).join(" ") + (S.party.length ? "<br>仲間：" + S.party.map(h=>h.name).join("・") : "");
+  $("resSkills").innerHTML = "特殊能力：" + S.skills.map(k=>`「${k}」`).join(" ") + `<br>相棒：${S.companion ? S.companion.name + "（戦闘+" + S.companion.battle + "）" : "なし"} ／ 戦闘力 ${combatPower()}`;
   $("resLove").textContent = love;
   $("resChron").innerHTML = S.chron.map(c=>`・${c}`).join("<br>");
   S.finalRank = rank; S.finalTitle = title; S.finalHead = head;
-  if (endKey === "win" || endKey === "rescue") { sndFanfare(); confetti(90); } else if (endKey === "defeat") sndBad(); else sndGood();
+  if (endKey === "win" || endKey === "maouLove") { sndFanfare(); confetti(90); } else if (endKey === "defeat") sndBad(); else sndGood();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
