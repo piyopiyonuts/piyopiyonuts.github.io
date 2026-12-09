@@ -458,12 +458,12 @@ function floatGain(cell, g, tier) {
 /* ===== データ ===== */
 const CHEATS = [
   { name:"鑑定眼", w:22, bonus:{int:8}, line:"物の価値と相手の強さが一目で分かる目を授かった。" },
-  { name:"経験値2倍", w:20, bonus:{pow:4,mag:4,int:4,cha:4,luk:4}, line:"成長速度が常人の2倍になる力を授かった。" },
+  { id:"xp2", name:"経験値2倍", w:20, bonus:{}, line:"成長速度が常人の2倍。全てのステータス上昇が2倍になる力を授かった。" },
   { name:"アイテムボックス", w:18, bonus:{luk:8}, line:"無限に物が入る不思議な箱を授かった。拾い物運が上がりそうだ。" },
   { name:"治癒の加護", w:16, bonus:{pow:6,cha:4}, line:"傷がみるみる癒える加護を授かった。" },
   { name:"魔力無限", w:12, bonus:{mag:16}, line:"魔力が尽きない体を授かった。大魔法使いへの道が開けた。" },
   { name:"聖剣の適性", w:8, bonus:{pow:16}, line:"聖剣に選ばれる資格を授かった。剣を握れば鬼に金棒。" },
-  { name:"時戻りの腕輪", w:4, bonus:{luk:16}, line:"一度だけ時間を巻き戻せる腕輪を授かった。……本当に一度だけかは分からない。" }
+  { id:"rewind", name:"時戻りの腕輪", w:4, bonus:{luk:16}, line:"悪い出目を巻き戻せる腕輪を授かった（最大3回まで）。ついでに運も上がりそうだ。" }
 ];
 const HEROINES = [
   { id:"childhood", name:"幼なじみ", img:"img/childhood.webp", diff:"かんたん", reqText:"ステータス合計 60以上", fameReq:0, battle:5, marryCha:20,
@@ -510,7 +510,7 @@ const tierOf = g => g >= 15 ? "rainbow" : g >= 10 ? "gold" : g >= 7 ? "red" : g 
 let S = null, shownFame = 0;
 function newState() {
   const st = {}; STATS.forEach(s => st[s.key] = 6 + Math.floor(Math.random()*13));
-  return { stats: st, skills: ["転生者"], fame: 0, cheat: null, companion: null,
+  return { stats: st, skills: ["転生者"], fame: 0, cheat: null, companion: null, rewindLeft: 0,
            chron: ["転生 ― 異世界に生まれた"], examPassed: false, rush: false, endKey: null };
 }
 const total = () => STATS.reduce((a,s)=>a+S.stats[s.key],0);
@@ -524,6 +524,7 @@ function renderStatus() {
     + `<span class="chip">合計 <b>${total()}</b></span>`
     + `<span class="chip">戦闘力 <b>${combatPower()}</b></span>`;
   if (S.rush) html += `<span class="chip rush">異世界ラッシュ中！</span>`;
+  if (S.rewindLeft > 0) html += `<span class="chip gold">時戻りの腕輪 残り×${S.rewindLeft}</span>`;
   if (S.companion) html += `<span class="chip partner"><img src="${S.companion.img}" alt="">${S.companion.name}（戦闘+${S.companion.battle}）</span>`;
   if (S.skills.length) html += S.skills.map(k=>`<span class="chip gold">${k}</span>`).join("");
   $("statusBar").innerHTML = html;
@@ -641,6 +642,7 @@ async function phaseCheat() {
     const pool = CHEATS.map(x=>({sym:"✦",name:x.name}));
     await spinEventReel(pool, [{sym:"✦",name:c.name},{sym:"✦",name:c.name},{sym:"✦",name:c.name}], true);
     for (const k in c.bonus) S.stats[k] += c.bonus[k];
+    if (c.id === "rewind") S.rewindLeft = 3;
     S.skills.push(c.name);
     S.chron.push(`チート能力 ― 「${c.name}」を授かった`);
     renderStatCells(); renderStatus();
@@ -698,7 +700,16 @@ async function spinStats(stageIdx) {
     STATS.forEach((s,i) => { if (!stoppedFlags[i]) cells[i].querySelector(".gain").textContent = "+" + Math.floor(Math.random()*16); });
     sndTick();
   }, 65);
-  const gains = STATS.map(() => rollGain(table));
+  const xp2 = S.cheat && S.cheat.id === "xp2";
+  const drawGains = () => STATS.map(() => { const g = rollGain(table); return xp2 ? g * 2 : g; });
+  let gains = drawGains();
+  let rewound = false;
+  if (S.rewindLeft > 0 && gains.reduce((a,b) => a+b, 0) <= 5) {
+    gains = drawGains();
+    S.rewindLeft--;
+    rewound = true;
+    doFlash();
+  }
   const rankUps = [];
   let rainbowHit = null;
   for (let i = 0; i < STATS.length; i++) {
@@ -738,12 +749,13 @@ async function spinStats(stageIdx) {
   if (rainbowHit) { await announce("虹ボーナス！", `${rainbowHit} +15`, 1200, true); }
   const bigUps = rankUps.filter(u => u.r === "A" || u.r === "S");
   if (bigUps.length) { sndRankUp(); await announce("ランクアップ！", bigUps.map(u=>`${u.name} ${u.r}`).join(" ／ "), 1200); }
+  const rwNote = rewound ? `時戻りの腕輪が悪い出目を巻き戻した（残り${S.rewindLeft}回）。` : "";
   if (S.examPassed) {
     const add = Math.round(total() * (0.6 + Math.random()*0.9));
     S.fame += add;
-    glog(`名声が広がった（+${fmtNum(add)}人）。合計ステータス ${total()}`);
+    glog(`${rwNote}名声が広がった（+${fmtNum(add)}人）。合計ステータス ${total()}`);
   } else {
-    glog(`合計ステータス ${total()}。${total() >= 100 ? "なかなかの成長ぶりです" : "まだまだこれからです"}`);
+    glog(`${rwNote}合計ステータス ${total()}。${total() >= 100 ? "なかなかの成長ぶりです" : "まだまだこれからです"}`);
   }
   checkSkillMilestones();
   /* ラッシュ終了判定（1回転ごとに50%） */
