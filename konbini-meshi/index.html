@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>コンビニ飯スロット｜今夜のごはんはスロットで決める｜ぴよぴよゲームズ</title>
+<meta name="description" content="主食・おかず・ドリンクの3リールを回して、今夜のコンビニ飯を決めるブラウザゲーム。合計金額と満足度、称号が出ます。登録不要で無料。">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: linear-gradient(180deg, #1d2b4a 0%, #24365e 60%, #2c4472 100%);
+    color: #f2f2fa;
+    min-height: 100vh;
+    padding: 12px 12px 32px;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  .site-link { color: #b3c0d8; font-size: 13px; text-decoration: none; }
+  h1 {
+    text-align: center; font-size: 30px; letter-spacing: 1px; margin: 10px 0 2px;
+    color: #ffd75e; text-shadow: 0 2px 0 #8a6414, 0 4px 14px rgba(255,215,94,.35);
+  }
+  .sub { text-align: center; color: #cfd6ea; font-size: 14px; margin-bottom: 14px; }
+  .card {
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14);
+    border-radius: 14px; padding: 16px; margin-bottom: 14px;
+  }
+  .mute-row { text-align: right; margin-bottom: 6px; }
+  .btn-mute {
+    background: rgba(255,255,255,.1); color: #e8e8ff; font-size: 13px; padding: 6px 12px;
+    border: 1px solid rgba(255,255,255,.2); border-radius: 10px; cursor: pointer;
+  }
+  .reels { display: flex; gap: 8px; }
+  .reel {
+    flex: 1; background: rgba(0,0,0,.3); border: 2px solid #6a7a9e; border-radius: 12px;
+    padding: 12px 4px 10px; text-align: center; min-height: 132px;
+  }
+  .reel.spinning { border-color: #ffd75e; }
+  .reel-label { font-size: 12px; color: #b3c0d8; margin-bottom: 6px; }
+  .reel-emoji { font-size: 52px; line-height: 1.15; }
+  .reel-name { font-size: 15px; font-weight: bold; margin-top: 4px; min-height: 21px; }
+  .reel-price { font-size: 13px; color: #ffd75e; margin-top: 2px; }
+  .btn-stop {
+    width: 100%; margin-top: 8px; padding: 8px 4px; font-size: 14px; font-weight: bold;
+    background: rgba(255,255,255,.12); color: #e8e8ff; border: 1px solid rgba(255,255,255,.25);
+    border-radius: 8px; cursor: pointer; font-family: inherit;
+  }
+  .btn-stop:disabled { opacity: .35; cursor: default; }
+  .btn-stop.stopped { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+  button { font-family: inherit; cursor: pointer; border: none; border-radius: 10px; font-weight: bold; }
+  .btn-main {
+    width: 100%; margin-top: 14px; padding: 14px; font-size: 19px;
+    background: linear-gradient(180deg, #ffcf4d, #f0a51f); color: #3a2800;
+    box-shadow: 0 4px 0 #9c6a0c; letter-spacing: 1px;
+  }
+  .btn-main:active { transform: translateY(3px); box-shadow: 0 1px 0 #9c6a0c; }
+  .btn-main:disabled { opacity: .5; cursor: default; }
+  .note { font-size: 12px; color: #b3c0d8; margin-top: 10px; line-height: 1.6; }
+  #result { display: none; text-align: center; }
+  #resCombo { font-size: 21px; font-weight: bold; line-height: 1.5; margin-top: 4px; }
+  #resTotal { font-size: 20px; margin-top: 10px; color: #ffd75e; font-weight: bold; }
+  #resSat { font-size: 16px; margin-top: 4px; }
+  #resComboBonus { font-size: 14px; margin-top: 4px; color: #9be29b; min-height: 20px; }
+  #resRank { font-size: 16px; margin-top: 6px; }
+  #resTitle { font-size: 15px; color: #cfd6ea; }
+  #resTop { font-size: 14px; margin-top: 4px; color: #e8e4f8; }
+  .btn-row { display: flex; gap: 8px; margin-top: 14px; }
+  .btn-x {
+    flex: 1; padding: 12px 6px; font-size: 15px; background: #000; color: #fff;
+    border: 1px solid #444;
+  }
+  .btn-again {
+    flex: 1; padding: 12px 6px; font-size: 15px;
+    background: linear-gradient(180deg, #ffcf4d, #f0a51f); color: #3a2800;
+  }
+  h2 { font-size: 17px; margin-bottom: 8px; color: #ffd75e; }
+  #listEmpty { color: #b3c0d8; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,.1); text-align: left; }
+  th { color: #b3c0d8; font-size: 12px; }
+  .rank-badge { font-weight: bold; color: #ffd75e; }
+  .btn-clear {
+    margin-top: 10px; background: rgba(255,255,255,.08); color: #cfd6ea;
+    font-size: 12px; padding: 6px 12px; border: 1px solid rgba(255,255,255,.18);
+  }
+  .howto p, .howto li { font-size: 13.5px; line-height: 1.8; color: #e2ddf5; }
+  .howto ul { padding-left: 18px; }
+  .ad-container { text-align: center; margin: 6px 0 2px; min-height: 50px; }
+  footer { text-align: center; margin-top: 18px; }
+  footer a { color: #b3c0d8; font-size: 13px; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="site-link" href="../">← ぴよぴよゲームズ</a>
+  <h1>コンビニ飯スロット</h1>
+  <p class="sub">今夜のごはんはスロットで決める</p>
+
+  <div class="mute-row"><button class="btn-mute" id="muteBtn">音ON</button></div>
+
+  <div class="card">
+    <div class="reels">
+      <div class="reel" id="reel0">
+        <div class="reel-label">主食</div>
+        <div class="reel-emoji" id="emoji0">🍙</div>
+        <div class="reel-name" id="name0">おにぎり（鮭）</div>
+        <div class="reel-price" id="price0">¥130</div>
+        <button class="btn-stop" id="stop0" disabled>ストップ</button>
+      </div>
+      <div class="reel" id="reel1">
+        <div class="reel-label">おかず</div>
+        <div class="reel-emoji" id="emoji1">🍗</div>
+        <div class="reel-name" id="name1">からあげ</div>
+        <div class="reel-price" id="price1">¥220</div>
+        <button class="btn-stop" id="stop1" disabled>ストップ</button>
+      </div>
+      <div class="reel" id="reel2">
+        <div class="reel-label">ドリンク</div>
+        <div class="reel-emoji" id="emoji2">🍵</div>
+        <div class="reel-name" id="name2">お茶</div>
+        <div class="reel-price" id="price2">¥130</div>
+        <button class="btn-stop" id="stop2" disabled>ストップ</button>
+      </div>
+    </div>
+    <button class="btn-main" id="spinBtn">スロットを回す</button>
+    <p class="note">※ 各リールの「ストップ」を好きなタイミングで押して止められます。3つ止まると今夜の献立と合計金額・満足度が出ます。組み合わせによってはコンボボーナスが付きます。</p>
+  </div>
+
+  <div class="ad-container"><!-- admax --><script src="https://adm.shinobi.jp/s/8e7d132704efe4e6fa4a4d2a890ae20d"></script><!-- admax --></div>
+
+  <div class="card" id="result">
+    <div id="resCombo">おにぎり（鮭）＋からあげ＋お茶</div>
+    <div id="resTotal">合計 ¥480</div>
+    <div id="resSat">満足度：0</div>
+    <div id="resComboBonus"></div>
+    <div id="resRank">ランク：B</div>
+    <div id="resTitle">称号：まずまずの晩ごはん</div>
+    <div id="resTop">上位25%の献立</div>
+    <div class="btn-row">
+      <button class="btn-x" id="shareBtn">𝕏 に投稿する</button>
+      <button class="btn-again" id="againBtn">もう一度回す</button>
+    </div>
+  </div>
+
+  <div class="ad-container"><!-- admax --><script src="https://adm.shinobi.jp/s/8e7d132704efe4e6fa4a4d2a890ae20d"></script><!-- admax --></div>
+
+  <div class="card">
+    <h2>今までの献立リスト</h2>
+    <p id="listEmpty">まだ回していません。最大10件まで保存されます。</p>
+    <table id="listTable" style="display:none">
+      <thead><tr><th>献立</th><th>合計</th><th>満足度</th><th>ランク</th></tr></thead>
+      <tbody id="listBody"></tbody>
+    </table>
+    <button class="btn-clear" id="clearBtn">リストを消す</button>
+  </div>
+
+  <div class="card howto">
+    <h2>遊び方</h2>
+    <ul>
+      <li>「スロットを回す」を押すと主食・おかず・ドリンクの3リールが回り始めます。</li>
+      <li>各リールの「ストップ」を好きなタイミングで押して止めます。3つ止まると結果が出ます。</li>
+      <li>合計金額と満足度、ランクと称号が表示されます。相性のいい組み合わせだとコンボボーナスが付きます。</li>
+      <li>結果はXに投稿できます。友達と献立を比べてみましょう。</li>
+    </ul>
+    <h2 style="margin-top:14px">コンビニ飯スロットについて</h2>
+    <p>「コンビニ飯スロット」は、主食・おかず・ドリンクの3リールを回して今夜のコンビニ飯を決めるブラウザゲームです。表示される価格はメニューごとの目安で、実際の店舗の価格とは異なる場合があります。満足度・ランク・上位◯%はゲーム内の演出で、エンターテインメントとしてお楽しみください。</p>
+  </div>
+
+  <div class="ad-container"><!-- admax --><script src="https://adm.shinobi.jp/s/8e7d132704efe4e6fa4a4d2a890ae20d"></script><!-- admax --></div>
+
+  <footer><a href="../">ぴよぴよゲームズ トップへ</a></footer>
+</div>
+
+<script>
+// ===== データ =====
+// sat = 満足度ポイント（主食40〜88 / おかず32〜70 / ドリンク18〜72）
+const MAIN = [
+{n:"おにぎり（鮭）",e:"🍙",price:130,sat:45},
+{n:"おにぎり（ツナマヨ）",e:"🍙",price:140,sat:48},
+{n:"サンドイッチ",e:"🥪",price:298,sat:62},
+{n:"お弁当（幕の内）",e:"🍱",price:498,sat:85},
+{n:"カップラーメン",e:"🍜",price:232,sat:72},
+{n:"カップそば",e:"🍜",price:210,sat:65},
+{n:"パスタ（冷製）",e:"🍝",price:430,sat:78},
+{n:"カレーライス",e:"🍛",price:520,sat:88},
+{n:"ピザまん",e:"🍕",price:160,sat:55},
+{n:"メロンパン",e:"🍞",price:150,sat:40}
+];
+const SIDE = [
+{n:"からあげ",e:"🍗",price:220,sat:68},
+{n:"アメリカンドッグ",e:"🌭",price:140,sat:50},
+{n:"ゆで卵",e:"🥚",price:110,sat:32},
+{n:"サラダ",e:"🥗",price:280,sat:48},
+{n:"サラダチキン",e:"🍖",price:258,sat:55},
+{n:"おでん（3種盛り）",e:"🍢",price:320,sat:70},
+{n:"ポテトフライ",e:"🍟",price:180,sat:58},
+{n:"餃子",e:"🥟",price:250,sat:62},
+{n:"春巻き",e:"🌯",price:180,sat:52},
+{n:"コロッケ",e:"🥔",price:130,sat:45}
+];
+const DRINK = [
+{n:"お茶",e:"🍵",price:130,sat:30},
+{n:"水",e:"💧",price:110,sat:18},
+{n:"コーラ",e:"🥤",price:160,sat:45},
+{n:"カフェラテ",e:"☕",price:190,sat:58},
+{n:"エナジードリンク",e:"⚡",price:210,sat:72},
+{n:"オレンジジュース",e:"🧃",price:150,sat:38},
+{n:"ミルクティー",e:"🧋",price:170,sat:50},
+{n:"レモネード",e:"🍋",price:160,sat:42},
+{n:"ホットミルク",e:"🥛",price:140,sat:35},
+{n:"ココア",e:"🍫",price:180,sat:52}
+];
+const REELS = [MAIN, SIDE, DRINK];
+// コンボ：主食・おかず・ドリンクの名前で判定（いずれか該当で発動）
+const COMBOS = [
+{label:"和の定番コンボ", bonus:12, main:["おにぎり（鮭）","おにぎり（ツナマヨ）"], side:[], drink:["お茶"]},
+{label:"背徳セット", bonus:15, main:["カップラーメン","カップそば"], side:[], drink:["コーラ"]},
+{label:"黄金コンビ", bonus:15, main:[], side:["からあげ"], drink:["コーラ"]},
+{label:"ヘルシーセット", bonus:10, main:[], side:["サラダ"], drink:["水"]},
+{label:"夜食の味方", bonus:12, main:["カップラーメン","カップそば"], side:[], drink:["エナジードリンク"]}
+];
+const RANKS = [
+{min:220, rank:"SSS", title:"コンビニの帝王", top:"上位1%"},
+{min:200, rank:"SS", title:"満腹の覇者", top:"上位3%"},
+{min:180, rank:"S", title:"コンビニマスター", top:"上位5%"},
+{min:160, rank:"A", title:"腹ペコ解消", top:"上位10%"},
+{min:140, rank:"B", title:"まずまずの晩ごはん", top:"上位25%"},
+{min:120, rank:"C", title:"軽めの夜食", top:"上位50%"},
+{min:100, rank:"D", title:"ちょっと物足りない", top:"上位75%"},
+{min:0, rank:"E", title:"おやつ程度", top:"上位90%"}
+];
+function rankOf(sat){ for (const r of RANKS) if (sat >= r.min) return r; return RANKS[RANKS.length-1]; }
+function findCombos(pick){
+  // pick: [主食, おかず, ドリンク] のアイテム
+  return COMBOS.filter(c =>
+    (!c.main.length || c.main.includes(pick[0].n)) &&
+    (!c.side.length || c.side.includes(pick[1].n)) &&
+    (!c.drink.length || c.drink.includes(pick[2].n))
+  );
+}
+function calcResult(pick){
+  const total = pick[0].price + pick[1].price + pick[2].price;
+  const base = pick[0].sat + pick[1].sat + pick[2].sat;
+  const combos = findCombos(pick);
+  const bonus = combos.reduce((a,c) => a + c.bonus, 0);
+  const sat = base + bonus;
+  const r = rankOf(sat);
+  return { pick, total, base, bonus, combos, sat, rank: r.rank, title: r.title, top: r.top };
+}
+// ===== 音（Web Audio合成） =====
+let audioCtx = null, muted = false;
+function ac(){
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq, dur, type, vol, when){
+  if (muted) return;
+  try {
+    const ctx = ac(), o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "square"; o.frequency.value = freq;
+    const t = ctx.currentTime + (when || 0);
+    g.gain.setValueAtTime(vol || 0.05, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + dur);
+  } catch(e) {}
+}
+function sndTick(){ tone(900 + Math.random()*400, 0.03, "square", 0.02); }
+function sndStop(){ tone(520, 0.08, "square", 0.06); tone(780, 0.12, "square", 0.06, 0.07); }
+function sndResult(rank){
+  if (rank === "SSS" || rank === "SS"){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,0.22,"square",0.05,i*0.09)); }
+  else if (rank === "S" || rank === "A"){ [523,659,784,1047].forEach((f,i)=>tone(f,0.18,"square",0.045,i*0.08)); }
+  else { tone(660,0.12,"square",0.04); tone(880,0.16,"square",0.04,0.1); }
+}
+// ===== UI =====
+const $ = id => document.getElementById(id);
+const LIST_KEY = "konbiniMeshiList";
+let current = null;
+let spinning = false;
+let timers = [null, null, null];
+let stopped = [false, false, false];
+let pick = [MAIN[0], SIDE[0], DRINK[0]];
+function yen(n){ return "¥" + n.toLocaleString(); }
+function showItem(i, item){
+  $("emoji"+i).textContent = item.e;
+  $("name"+i).textContent = item.n;
+  $("price"+i).textContent = yen(item.price);
+}
+function loadList(){ try { return JSON.parse(localStorage.getItem(LIST_KEY)) || []; } catch(e){ return []; } }
+function saveList(l){ try { localStorage.setItem(LIST_KEY, JSON.stringify(l)); } catch(e){} }
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function renderList(){
+  const list = loadList();
+  const sorted = [...list].sort((a,b)=>b.sat-a.sat);
+  $("listEmpty").style.display = sorted.length ? "none" : "block";
+  $("listTable").style.display = sorted.length ? "table" : "none";
+  $("listBody").innerHTML = sorted.map(x =>
+    `<tr><td>${escapeHtml(x.combo)}</td><td>${yen(x.total)}</td><td>${x.sat}</td><td class="rank-badge">${x.rank}</td></tr>`
+  ).join("");
+}
+function addToList(res){
+  const combo = res.pick.map(p => p.n).join("＋");
+  let list = loadList();
+  list = list.filter(x => x.combo !== combo);
+  list.push({ combo, total: res.total, sat: res.sat, rank: res.rank });
+  while (list.length > 10) list.shift();
+  saveList(list); renderList();
+}
+function spin(){
+  if (spinning) return;
+  spinning = true; stopped = [false, false, false];
+  current = null;
+  $("result").style.display = "none";
+  $("spinBtn").disabled = true;
+  for (let i = 0; i < 3; i++){
+    $("reel"+i).classList.add("spinning");
+    const btn = $("stop"+i);
+    btn.disabled = false;
+    btn.classList.remove("stopped");
+    btn.textContent = "ストップ";
+    timers[i] = setInterval(() => {
+      const item = REELS[i][Math.floor(Math.random()*REELS[i].length)];
+      showItem(i, item);
+      if (Math.random() < 0.5) sndTick();
+    }, 70);
+  }
+}
+function stopReel(i){
+  if (!spinning || stopped[i]) return;
+  clearInterval(timers[i]);
+  timers[i] = null;
+  pick[i] = REELS[i][Math.floor(Math.random()*REELS[i].length)];
+  showItem(i, pick[i]);
+  stopped[i] = true;
+  $("reel"+i).classList.remove("spinning");
+  const btn = $("stop"+i);
+  btn.disabled = true;
+  btn.classList.add("stopped");
+  btn.textContent = "決定";
+  sndStop();
+  if (stopped.every(Boolean)) finishSpin();
+}
+function finishSpin(){
+  spinning = false;
+  $("spinBtn").disabled = false;
+  const res = calcResult(pick);
+  current = res;
+  setTimeout(() => showResult(res), 500);
+}
+function showResult(res){
+  $("resCombo").textContent = res.pick.map(p => p.n).join("＋");
+  $("resTotal").textContent = "合計 " + yen(res.total);
+  $("resComboBonus").textContent = res.combos.length
+    ? "🎉 " + res.combos.map(c => c.label + "＋" + c.bonus).join("／") + "！"
+    : "";
+  $("resRank").textContent = "ランク：" + res.rank;
+  $("resTitle").textContent = "称号：" + res.title;
+  $("resTop").textContent = res.top + "の献立";
+  $("result").style.display = "block";
+  sndResult(res.rank);
+  const el = $("resSat");
+  const start = performance.now(), dur = 700;
+  (function step(now){
+    const p = Math.max(0, Math.min(1, (now - start) / dur));
+    el.textContent = "満足度：" + Math.floor(res.sat * p);
+    if (p < 1) requestAnimationFrame(step);
+  })(start);
+  addToList(res);
+}
+$("spinBtn").addEventListener("click", spin);
+$("stop0").addEventListener("click", () => stopReel(0));
+$("stop1").addEventListener("click", () => stopReel(1));
+$("stop2").addEventListener("click", () => stopReel(2));
+$("againBtn").addEventListener("click", () => {
+  $("result").style.display = "none";
+  spin();
+});
+$("shareBtn").addEventListener("click", () => {
+  if (!current) return;
+  const url = "https://piyopiyonuts.github.io/konbini-meshi/";
+  const combo = current.pick.map(p => p.n).join("＋");
+  const text = `『コンビニ飯スロット』で今夜の飯は「${combo}」になったｗｗｗ\nランク：${current.rank}（合計${yen(current.total)}・満足度${current.sat}）\n称号：${current.title}\n君の今夜の飯は？ #コンビニ飯スロット ${url}`;
+  window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(text), "_blank");
+});
+$("clearBtn").addEventListener("click", () => { saveList([]); renderList(); });
+$("muteBtn").addEventListener("click", () => {
+  muted = !muted;
+  $("muteBtn").textContent = muted ? "音OFF" : "音ON";
+});
+renderList();
+</script>
+
+</body>
+</html>
